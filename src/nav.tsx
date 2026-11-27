@@ -1,0 +1,20 @@
+import React, { createContext, useContext } from 'react';
+import type { Tab } from './ui';
+
+export type Route =
+  | { name: 'upload'; code?: string; kind?: 'pdf' | 'slides' | 'photos' }
+  | { name: 'deck'; id: string }
+  | { name: 'practice'; id: string }
+  | { name: 'notes'; id: string; page: number }
+  | { name: 'review'; id: string }
+  | { name: 'courses' }
+  | { name: 'profile' };
+
+export type Nav = {
+  push: (r: Route) => void;
+  replace: (r: Route) => void;
+  pop: () => void;
+  home: (tab?: Tab) => void; // clear the stack and switch tab
+};
+export const NavCtx = createContext<Nav>(null as unknown as Nav);
+export const useNav = () => useContext(NavCtx);

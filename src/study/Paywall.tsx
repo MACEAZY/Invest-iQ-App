@@ -1,0 +1,55 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { View } from 'react-native';
+import { haptic } from '../sound';
+import { useStore } from '../store';
+import { C, F, naira } from '../theme';
+import { Btn, Gap, Icon, IconName, T, useSheet, useToast } from '../ui';
+import { STUDY } from './content';
+
+const PERKS: [IconName, string, string][] = [
+  ['upload', 'Unlimited uploads', 'PDFs, slides and photos of your notes for every course.'],
+  ['sparkle', 'Questions on the whole upload', 'Every topic the AI can read becomes practice.'],
+  ['calendar', 'Revision check-ins', 'Fresh questions on weak topics a few days later.'],
+];
+
+export function usePaywall() {
+  const { s, set } = useStore();
+  const sheet = useSheet();
+  const toast = useToast();
+  return (after?: () => void) =>
+    sheet.open(
+      <View>
+        <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><T v="label" c={C.night} style={{ fontFamily: F.x }}>PRO</T></View>
+            <T v="caption" c={C.soft}>{s.freeUploads > 0 ? `${s.freeUploads} free upload left` : 'Your free upload is used'}</T>
+          </View>
+          <T v="title" c={C.white} style={{ marginTop: 12, fontSize: 24, lineHeight: 30 }}>Turn every lecture into practice</T>
+          <T v="body" c="#CFC6F5" style={{ marginTop: 6 }}>Upload notes for all your courses and see exactly what to revise before exams.</T>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 14 }}>
+            <T v="display" c={C.gold}>{naira(STUDY.proPrice)}</T>
+            <T v="body" c={C.soft} style={{ marginBottom: 4 }}>/ month</T>
+          </View>
+        </LinearGradient>
+        <View style={{ gap: 12, marginVertical: 18 }}>
+          {PERKS.map(([n, a, b]) => (
+            <View key={a} style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }}><Icon n={n} c={C.primary} s={20} /></View>
+              <View style={{ flex: 1 }}><T v="bodyStrong">{a}</T><T v="caption" c={C.ink2} style={{ fontSize: 13 }}>{b}</T></View>
+            </View>
+          ))}
+        </View>
+        <Btn kind="gold" icon="sparkle" label={`Start Pro · ${naira(STUDY.proPrice)}/month`} onPress={() => {
+          set((p) => ({ ...p, pro: true }));
+          haptic.win();
+          toast('Pro is on — upload away');
+          sheet.close();
+          if (after) setTimeout(after, 380);
+        }} />
+        <Gap h={10} />
+        <Btn kind="outline" label="Maybe later" onPress={sheet.close} />
+        <T v="caption" c={C.ink3} style={{ textAlign: 'center', marginTop: 10 }}>Prototype — no payment is taken. Cancel anytime.</T>
+      </View>,
+    );
+}

@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Investiq",
+    "slug": "spin-to-play",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smarkt.spintoplay"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5C35D5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.smarkt.spintoplay"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Investiq",
+      "backgroundColor": "#F8F7FC"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Investiq uses your photos so you can choose a profile picture and upload lecture notes.",
+          "cameraPermission": "Investiq uses the camera so you can take a profile photo and snap your notes."
+        }
+      ]
+    ],
+    "scheme": "spintoplay"
+  }
+}
