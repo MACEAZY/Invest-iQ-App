@@ -1,0 +1,89 @@
+# Investiq: PM updates
+
+This is the product manager's feed. Every change to the app or the Figma design is logged here, in the same push as the change. Newest entries are first.
+
+Raw link for ChatGPT: https://raw.githubusercontent.com/MACEAZY/Invest-iQ-App/main/docs/PM_UPDATES.md
+Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
+
+---
+
+## Current state (as of 2026-11-28)
+
+**Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
+
+- **Stage:** a clickable front-end prototype (Expo / React Native, tested on iPhone via Expo Go). The Figma design and the app are in sync.
+- **Not real yet:** there is no backend. AI note reading, OTP, payments, top-ups, withdrawals and the leaderboard are simulated, and data lives on the phone.
+- **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
+- **Money:** two balances, the Play wallet and Available to withdraw. The rules are in [`WALLET.md`](WALLET.md).
+- **Pricing:**
+  - Pro is ₦1,500 a month, and free users get 1 free upload.
+  - Each day starts with 4 free spins, then each spin costs ₦50, and a right answer pays ₦200.
+  - Spin winnings are capped at ₦1,500 a day.
+  - Genius rounds cost ₦1,000 to enter (₦800 on a 7-day study streak) and pay ₦1,500 for 3 of 3 right.
+- **Next phase:** backend integration. That covers accounts and OTP, the wallet ledger, payments, the game server, the study AI, the leaderboard and notifications.
+
+### Open decisions for the PM
+
+- [ ] How is Pro paid: by card or from the Play wallet? It can never be paid from Available to withdraw.
+- [ ] Should the daily spin cap stay at ₦1,500? It isn't a multiple of the ₦200 win, so the alternatives are ₦1,400 or ₦1,600.
+- [ ] When the balance is under ₦1,000, should Withdraw be faded and disabled, or always active with the minimum explained?
+- [ ] What number should "Top up · ₦…" show on Wallet History: the Play wallet balance, another number, or none?
+- [ ] The Withdraw Reward button was removed from the Play screen, so withdrawals now happen from Play Wallet or Profile. Is that intended?
+- [ ] Is there a Pro free trial, and do invites earn a reward? Banners promise neither today.
+- [ ] Legal position on paid spins and Genius stakes in Nigeria: are they a skill game, or do they need a gaming licence?
+- [ ] What does "ahead of X% of students" compare against: all users, the same university, or the same course?
+
+---
+
+## Log
+
+### 2026-11-28 14:20 · Navigation: new tab bar
+- The tabs are now **Study · Spin to Earn · Leaderboard · Play Wallet**. "Spin & Earn" was renamed, and the History tab became Play Wallet, with a wallet icon. It still opens Wallet History.
+- The new bar style from Figma: 12px corners, a thin border, a softer shadow, 4 evenly spaced tabs, and an active pill that grows from 40 to 56px.
+- Note for design: the "Active4" variant of the Figma Tab Bar still has two tabs labelled "Study" and no Play Wallet tab.
+
+### 2026-11-28 11:03 · Study home: Study streak wording
+- The heading now reads "🔥 Start Study streak" (or "4-day Study streak" once started), at 24px as in Figma.
+
+### 2026-11-28 10:52 · Wallet History redesign
+- The screen is titled "Wallet History". Play Wallet and Available to withdraw sit side by side.
+- A "Won · Last 7 days" box shows the trend against the previous week; this replaced the 30-day Won/Lost boxes.
+- A gold "↑ Withdraw" button and "Top up · ₦…" sit under the balances.
+- Filters: All, Winnings, Deposits, Withdrawals, Losses. "Processing" shows in gold.
+
+### 2026-11-28 10:46 · Wallet rules documented
+- The wallet rules are written down for the backend in `docs/WALLET.md`:
+  - Top-ups go to the Play wallet.
+  - All stakes come from the Play wallet.
+  - Wins go to Available to withdraw.
+  - Withdrawals come from Available to withdraw.
+  - Users can never stake from Available to withdraw.
+- The app already followed these rules.
+
+### 2026-11-28 10:30 · Play screen: "Play wallet"
+- "Wallet Balance" was renamed to **Play wallet**, with a wallet icon, in both Figma and the app. It shows the Play wallet balance.
+- The "Earned Reward" label and its Withdraw button were removed from the Play screen to match Figma.
+
+### 2026-11-28 10:10 · Banners matched to the adjusted Figma designs
+- A flat gem icon is now the single premium marker everywhere.
+- Banner buttons are 40px tall with 12px corners.
+- Copy and sizing updates across all banners. Three banners came back into the rotation: Pro teaser, Spin ready and Next free spin.
+
+### 2026-11-28 09:40 · Banners: swipe carousel and illustrated designs
+- The rotating banners became a swipeable carousel. It still auto-advances every 5 minutes, and the dots show the position.
+- Pinned (must-do) banners can be swiped left to snooze them until tomorrow.
+- Nine new illustrated designs, based on the owner's reference images: Spin & Earn promo, Invite friends, Exam prep, Go Pro, two compact upgrade/free-spin strips, Rank card, Weekly leaderboard, and Correct answers stat.
+
+### 2026-11-28 09:03 · Smart banner system on Study home
+- One banner slot now reacts to what the student needs to do next.
+- Must-do banners stay pinned until done or snoozed with "Do this later": Add courses, Check-in due, Streak at risk after 6pm, and First upload.
+- Upgrade, reward and tip banners rotate every 5 minutes.
+
+### 2026-11-28 08:43 · Study home: upload card, courses, upload screen
+- The upload card gained "Do this later", which slides it out to the left for the day.
+- Courses show as horizontal cards, with "See All" leading to a full list.
+- The upload button names what is being uploaded: Upload PDF, Upload Slides or Upload Photos.
+- A premium note sits above the upload button: "1 free upload left · Pro unlocks unlimited".
+
+### 2026-11-27 · Investiq app added to the repo
+- The first full prototype was pushed: rebrand, onboarding, Create Account flow, Study feature, Spin to Earn, Leaderboard, History and Profile.

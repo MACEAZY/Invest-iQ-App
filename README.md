@@ -38,3 +38,7 @@ Web preview: `npx expo start --web`
 ## Design
 
 The source of truth is the Figma file **Spin-to-Play** (Investiq): screens, the Input Field component, DM Sans Typography styles, color variables and the Mobile grid (4 columns, 16px margins).
+
+## Product updates
+
+For the product manager: what changed and when is in [`docs/PM_UPDATES.md`](docs/PM_UPDATES.md); decisions and requests go in [`docs/PM_DECISIONS.md`](docs/PM_DECISIONS.md). Wallet rules: [`docs/WALLET.md`](docs/WALLET.md).

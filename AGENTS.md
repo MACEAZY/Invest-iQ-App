@@ -33,6 +33,13 @@ Run lint and typecheck before declaring any task done.
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
+## PM sync (required on every change)
+
+The product manager follows this project through two files:
+
+- **Before starting any task:** read `docs/PM_DECISIONS.md` and act on items with `Status: New`. Set each to `Done` or `Question` with a one-line note.
+- **With every change you push:** add a dated entry at the top of the Log in `docs/PM_UPDATES.md`, in the same commit. Say what changed, which screens it affects, and any decision it raises. Keep "Current state" and "Open decisions" up to date.
+
 ## Wallet rules
 
 Money flows are fixed product rules. Read `docs/WALLET.md` before touching top-ups, stakes, wins or withdrawals. In short: top-ups go to the Play wallet, every stake comes from the Play wallet, wins go to Available to withdraw, withdrawals come from Available to withdraw, and users can never stake from Available to withdraw.
