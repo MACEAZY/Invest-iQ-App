@@ -370,18 +370,18 @@ export function Overlays({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ---------- Tab bar (Leaderboard / Play to Earn / History) ----------
+// ---------- Tab bar (Study / Spin to Earn / Leaderboard / Play Wallet) — Figma "Tab Bar" ----------
 export type Tab = 'study' | 'play' | 'board' | 'history';
 export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const insets = useSafeAreaInsets();
-  const items: [Tab, IconName, string][] = [['study', 'book', 'Study'], ['play', 'gift', 'Spin & Earn'], ['board', 'trophy', 'Leaderboard'], ['history', 'history', 'History']];
+  const items: [Tab, IconName, string][] = [['study', 'book', 'Study'], ['play', 'gift', 'Spin to Earn'], ['board', 'trophy', 'Leaderboard'], ['history', 'wallet', 'Play Wallet']];
   return (
     <View style={[styles.tabs, { bottom: Math.max(insets.bottom, 12) + 10 }]}>
       {items.map(([k, ic, label]) => {
         const on = tab === k;
         return (
-          <Pressable key={k} onPress={() => onTab(k)} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-            <View style={[styles.tabPill, on && { backgroundColor: C.primary }]}><Icon n={ic} c={on ? C.white : C.ink2} s={22} /></View>
+          <Pressable key={k} onPress={() => onTab(k)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+            <View style={[styles.tabPill, on && styles.tabPillOn]}><Icon n={ic} c={on ? C.white : C.ink2} s={22} /></View>
             <T v="caption" c={on ? C.primary : C.ink2} style={on ? { fontFamily: F.b } : undefined}>{label}</T>
           </Pressable>
         );
@@ -409,7 +409,8 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.bg, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 22, paddingTop: 10, maxHeight: '92%' },
   grab: { width: 42, height: 5, borderRadius: 3, backgroundColor: '#D8D3E6', alignSelf: 'center', marginBottom: 14 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, zIndex: 99 },
-  tabs: { position: 'absolute', left: 20, right: 20, height: 76, backgroundColor: C.white, borderRadius: 26, flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 8, shadowColor: '#3A2381', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 14 }, elevation: 12 },
-  tab: { flex: 1, alignItems: 'center', gap: 4 },
-  tabPill: { width: 48, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  tabs: { position: 'absolute', left: 20, right: 20, height: 76, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, shadowColor: '#3A2381', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
+  tab: { width: 88, height: 56, alignItems: 'center', gap: 4 },
+  tabPill: { width: 40, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  tabPillOn: { width: 56, backgroundColor: C.primary },
 });
