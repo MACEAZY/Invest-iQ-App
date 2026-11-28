@@ -52,8 +52,8 @@ export default function StudyHome() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <T style={{ fontSize: 26 }}>🔥</T>
-              <T v="display" c={C.white} style={{ fontSize: 28 }}>{streak ? `${streak}-day streak` : 'Start your streak'}</T>
+              <T style={{ fontSize: 24, lineHeight: 32 }}>🔥</T>
+              <T v="display" c={C.white} style={{ fontSize: 24, lineHeight: 32 }}>{streak ? `${streak}-day Study streak` : 'Start Study streak'}</T>
             </View>
             <T v="caption" c={today ? '#BFF3DC' : C.soft} style={{ fontSize: 13, marginTop: 2 }}>
               {today ? 'Done for today — see you tomorrow' : `Answer ${STUDY.minAnswersForStreak} practice questions today to ${streak ? 'keep' : 'start'} it`}
