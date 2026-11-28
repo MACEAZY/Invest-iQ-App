@@ -274,11 +274,12 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
       <View style={{ flex: 1 }}>
         <Dial genius={dark} dialRef={dial} onSwipeSpin={spin} disabled={spinning} onGeometry={setGeo} onDrag={onDrag} onDragCancel={onDragCancel} onTick={dialTick} />
         <View style={[st.reward, { top: geo.cy - 70 }]} pointerEvents="box-none">
-          <T v="caption" c={dark ? C.soft : C.ink}>{dark ? 'Play wallet' : 'Earned Reward'}</T>
-          <T v="display" c={ink} style={{ marginTop: 4, marginBottom: 12 }}>{naira(dark ? s.deposit : s.winnings, 2)}</T>
-          {dark
-            ? <T v="caption" c={C.soft}>{G!.res.filter((x) => !x).length} missed · {G!.res.filter((x) => x).length} correct</T>
-            : <Btn small label="Withdraw Reward" disabled={s.winnings < RULES.minWithdraw} onPress={money.withdraw} />}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <WalletIcon />
+            <T v="caption" c={dark ? C.soft : C.ink} style={{ fontFamily: F.r, fontSize: 10, lineHeight: 14 }}>Play wallet</T>
+          </View>
+          <T v="title" c={ink} style={{ marginTop: 4, fontSize: 20, lineHeight: 30 }}>{naira(s.deposit, 2)}</T>
+          {dark && <T v="caption" c={C.soft} style={{ marginTop: 8 }}>{G!.res.filter((x) => !x).length} missed · {G!.res.filter((x) => x).length} correct</T>}
         </View>
         <Animated.View
           pointerEvents={spinning ? 'none' : 'box-none'}
@@ -334,6 +335,16 @@ function SpinButton({ state, detail, onPress, busy }: { state: 'ready' | 'locked
     </Pressable>
   );
 }
+
+/** Play wallet mark from Figma (streamline-plump-color:wallet). */
+const WalletIcon = () => (
+  <Svg width={16} height={16} viewBox="0 0 16 16" accessible={false}>
+    <Path d="M1.14 13.315c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.072-.878.14-2.186.14-3.982s-.068-3.103-.14-3.981c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982Z" fill="#EEE8FC" />
+    <Path d="M2.387 3.857c1.995-1.04 4.543-2.001 6.919-2.586.691-.17 1.405.086 1.764.7.258.44.573 1.044.905 1.834l-.029-.002c-.98-.068-2.492-.136-4.613-.136s-3.633.068-4.613.136a1.6 1.6 0 0 0-.333.054Zm7.301 6.517c.032.71.579 1.24 1.289 1.268.361.014.811.025 1.356.025s.995-.01 1.357-.025c.71-.028 1.257-.558 1.288-1.268.013-.289.022-.634.022-1.04s-.009-.752-.022-1.041c-.031-.71-.579-1.24-1.288-1.268a26 26 0 0 0-1.357-.025c-.545 0-.995.01-1.356.025-.71.028-1.257.558-1.289 1.268a17 17 0 0 0-.021 1.041c0 .407.008.752.021 1.04Z" fill="#FFFFFF" />
+    <Path d="M2.423 3.838C4.413 2.805 6.944 1.852 9.306 1.271c.691-.17 1.405.085 1.764.7.257.438.57 1.04.902 1.825M9.688 10.374c.032.71.579 1.24 1.289 1.268.361.014.811.025 1.356.025s.995-.01 1.357-.025c.71-.028 1.257-.558 1.288-1.268.013-.289.022-.634.022-1.04s-.009-.752-.022-1.041c-.031-.71-.579-1.24-1.288-1.268a26 26 0 0 0-1.357-.025c-.545 0-.995.01-1.356.025-.71.028-1.257.558-1.289 1.268a17 17 0 0 0-.021 1.041c0 .407.008.752.021 1.04Z" stroke="#5C35D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <Path d="M13.625 7.022a51 51 0 0 0-.098-1.67c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.036-.445.072-.999.098-1.671M12 9v.667" stroke="#5C35D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  </Svg>
+);
 
 const st = StyleSheet.create({
   bar: { height: 64, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, paddingRight: 16 },

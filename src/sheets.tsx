@@ -201,7 +201,7 @@ export function useMoney() {
             if (after) setTimeout(after, 380);
           }, 1100);
         }} />
-        <T v="caption" c={C.ink2} style={{ textAlign: 'center', marginTop: 12 }}>Wallet balance: {naira(s.deposit, 2)}</T>
+        <T v="caption" c={C.ink2} style={{ textAlign: 'center', marginTop: 12 }}>Play wallet: {naira(s.deposit, 2)}</T>
       </View>
     );
   }
