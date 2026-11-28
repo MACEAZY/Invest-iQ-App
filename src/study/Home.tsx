@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useRef, useState } from 'react';
-import { Animated, Easing, LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -10,7 +10,8 @@ import { C, F } from '../theme';
 import { Avatar, Btn, Icon, T, TAB_SPACE } from '../ui';
 import { STUDY, TEMPLATES } from './content';
 import { liveStreak, practisedToday } from './logic';
-import { PremiumIcon, usePaywall } from './Paywall';
+import SmartBanner from './Banners';
+import { usePaywall } from './Paywall';
 
 const greet = () => {
   const h = new Date().getHours();
@@ -30,19 +31,6 @@ export default function StudyHome() {
   const checks = s.reviews.filter((r) => r.status !== 'passed').sort((a, b) => a.dueAt - b.dueAt);
   const due = checks.filter((r) => r.dueAt <= now);
   const R = 24, CIRC = 2 * Math.PI * R;
-  const todayKey = new Date().toDateString();
-  const heroHidden = s.heroLaterOn === todayKey;
-  const slide = useRef(new Animated.Value(0)).current;
-  const [heroW, setHeroW] = useState(400);
-  // "Do this later": slide the card off to the left, then close the gap. Back tomorrow.
-  const later = () => {
-    Animated.timing(slide, { toValue: -(heroW + 40), duration: 320, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      set((p) => ({ ...p, heroLaterOn: todayKey }));
-      slide.setValue(0);
-    });
-  };
-
   const upload = (kind?: 'pdf' | 'slides' | 'photos', code?: string) => {
     if (!s.pro && s.freeUploads <= 0) return paywall(() => nav.push({ name: 'upload', kind, code }));
     nav.push({ name: 'upload', kind, code });
@@ -118,24 +106,8 @@ export default function StudyHome() {
         </View>
       )}
 
-      {/* Upload hero */}
-      {!heroHidden && (
-        <Animated.View onLayout={(e) => setHeroW(e.nativeEvent.layout.width)} style={[st.hero, { transform: [{ translateX: slide }] }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={st.badge}><Icon n="sparkle" c={C.primary} s={14} /><T v="caption" c={C.primary} style={{ fontFamily: F.b }}>AI practice</T></View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <PremiumIcon s={13} />
-              <T v="caption" c={s.pro ? C.success : C.ink2} style={{ fontFamily: F.b }}>{s.pro ? 'Pro · unlimited' : s.freeUploads > 0 ? `${s.freeUploads} free upload` : 'Pro feature'}</T>
-            </View>
-          </View>
-          <T v="title" style={{ marginTop: 10, fontSize: 21, lineHeight: 27 }}>Turn your lecture notes into practice questions</T>
-          <T v="body" c={C.ink2} style={{ marginTop: 4 }}>Get rewarded as you practise and see what to revise before your exam.</T>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
-            <Btn kind="outline" label="Do this later" onPress={later} style={{ flex: 1 }} />
-            <Btn kind="gold" label="Upload" onPress={() => upload()} style={{ flex: 1 }} />
-          </View>
-        </Animated.View>
-      )}
+      {/* Smart banner: pinned tasks first, otherwise rotates every 5 minutes */}
+      <SmartBanner />
 
       {/* Courses */}
       <View style={{ marginTop: 22, gap: 12 }}>
@@ -204,8 +176,6 @@ const st = StyleSheet.create({
   tile: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   code: { width: 46, height: 46, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   score: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  hero: { marginHorizontal: 20, marginTop: 20, padding: 16, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, shadowColor: '#3A2381', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   cc: { width: 150, padding: 16, borderRadius: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line },
   ccIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
 });

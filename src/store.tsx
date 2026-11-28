@@ -32,7 +32,7 @@ export type State = {
   // ---- study
   acad?: Acad;
   pro: boolean;
-  heroLaterOn?: string; // date the Study-home upload card was put off ("Do this later")
+  bannerLater?: Record<string, string>; // banner id -> day it was put off with "Do this later"
   freeUploads: number;
   decks: Deck[];
   reviews: Review[];

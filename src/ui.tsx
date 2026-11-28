@@ -74,13 +74,16 @@ export const T = ({ v = 'body', c = C.ink, style, ...p }: TextProps & { v?: V; c
 );
 
 // ---------- Button (Primary / Secondary / Gold / Dark / Outline — matches Figma Button) ----------
-type BtnKind = 'primary' | 'secondary' | 'gold' | 'dark' | 'outline';
+type BtnKind = 'primary' | 'secondary' | 'gold' | 'dark' | 'outline' | 'white' | 'ghostLight' | 'outlineGreen';
 const BTN: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
   primary: { bg: C.primary, fg: C.white },
   secondary: { bg: C.soft, fg: C.primary },
   gold: { bg: C.gold, fg: C.night },
   dark: { bg: C.night, fg: C.white },
   outline: { bg: C.white, fg: C.ink, border: C.line },
+  white: { bg: C.white, fg: C.ink },
+  ghostLight: { bg: 'rgba(255,255,255,0.14)', fg: C.white, border: 'rgba(255,255,255,0.35)' },
+  outlineGreen: { bg: C.white, fg: '#137A51', border: '#A8E2C8' },
 };
 export function Btn({
   kind = 'primary', label, onPress, icon, small, disabled, loading, style,
