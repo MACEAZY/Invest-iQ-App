@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { haptic } from '../sound';
 import { useStore } from '../store';
 import { C, F, naira } from '../theme';
@@ -15,8 +16,18 @@ const PERKS: [IconName, string, string][] = [
 
 // 💎 is the one premium mark across the app (Pro badges, upsells, paywall).
 export const PREMIUM = '💎';
+/** Our one premium mark — the flat gem from Figma (fluent-emoji-flat:gem-stone). `s` is its height. */
 export function PremiumIcon({ s = 16 }: { s?: number }) {
-  return <T style={{ fontSize: s, lineHeight: s * 1.25 }} accessibilityLabel="Pro">{PREMIUM}</T>;
+  return (
+    <Svg width={(s * 24) / 18} height={s} viewBox="1.5 0.6 21.9 17.4" accessibilityLabel="Pro" accessible>
+      <Path d="M18.655 1H6.34c-.061 0-.121.015-.175.043a.42.42 0 0 0-.14.115L2.11 6.325a.39.39 0 0 0 0 .503L12.19 17.5a.42.42 0 0 0 .57 0L22.84 6.828a.39.39 0 0 0 0-.503L18.97 1.158A.42.42 0 0 0 18.655 1Z" fill="#00A6ED" />
+      <Path d="M12.194 17.501c.117.125.25.132.302.12l.013-.072V5.572H2.681c-.15.2-.474.628-.565.747-.114.15-.19.313 0 .516l10.078 10.666Z" fill="#1C5CD7" />
+      <Path d="M12.495 1H6.34c-.061 0-.121.015-.175.043a.42.42 0 0 0-.14.115L2.397 5.946c-.151.194-.304.534.376.534 2.528.002 4.617.007 6.08.007.784-1.175 2.043-3.058 3.642-5.487Z" fill="#0084CE" />
+      <Path d="M12.499 17.619 8.854 6.497h7.29l-3.645 11.122Z" fill="#AEDDFF" />
+      <Path d="M18.533 1H12.51v5.474h10.412a.4.4 0 0 0-.075-.148c-.071-.1-3.737-4.981-3.825-5.104C18.934 1.098 18.776 1 18.533 1Z" fill="#26EAFC" />
+      <Path d="m12.499 1 1.822 2.753 1.823 2.745h-7.29l1.822-2.745L12.499 1Z" fill="#B4F6FC" />
+    </Svg>
+  );
 }
 
 // Cream note shown above upload buttons: free uploads left, or Pro status.
@@ -62,7 +73,7 @@ export function usePaywall() {
             </View>
           ))}
         </View>
-        <Btn kind="gold" label={`${PREMIUM}  Start Pro · ${naira(STUDY.proPrice)}/month`} onPress={() => {
+        <Btn kind="gold" lead={<PremiumIcon s={16} />} label={`Start Pro · ${naira(STUDY.proPrice)}/month`} onPress={() => {
           set((p) => ({ ...p, pro: true }));
           haptic.win();
           toast('Pro is on — upload away');

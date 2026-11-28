@@ -86,8 +86,8 @@ const BTN: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
   outlineGreen: { bg: C.white, fg: '#137A51', border: '#A8E2C8' },
 };
 export function Btn({
-  kind = 'primary', label, onPress, icon, small, disabled, loading, style,
-}: { kind?: BtnKind; label: string; onPress?: () => void; icon?: IconName; small?: boolean; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle> }) {
+  kind = 'primary', label, onPress, icon, lead, small, disabled, loading, style,
+}: { kind?: BtnKind; label: string; onPress?: () => void; icon?: IconName; lead?: React.ReactNode; small?: boolean; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle> }) {
   const k = BTN[kind];
   return (
     <Pressable
@@ -105,7 +105,7 @@ export function Btn({
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={k.fg} /> : icon ? <Icon n={icon} c={k.fg} s={18} w={2} /> : null}
+      {loading ? <ActivityIndicator color={k.fg} /> : icon ? <Icon n={icon} c={k.fg} s={18} w={2} /> : lead ?? null}
       <T v="label" c={k.fg} style={{ fontSize: small ? 14 : 16 }}>{label}</T>
     </Pressable>
   );
