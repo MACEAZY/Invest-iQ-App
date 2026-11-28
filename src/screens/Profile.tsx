@@ -6,7 +6,7 @@ import {BOARDS} from '../data';
 import { HowItWorks, useMoney } from '../sheets';
 import { useNav } from '../nav';
 import { useStore } from '../store';
-import { usePaywall } from '../study/Paywall';
+import { PremiumIcon, usePaywall } from '../study/Paywall';
 import { C, F, naira } from '../theme';
 import { Avatar, Card, Icon, IconName, T, Tile, useSheet, useToast } from '../ui';
 
@@ -29,9 +29,9 @@ export default function Profile({ onBack }: { onBack: () => void }) {
   const pct = next ? (L.earned - TIERS[ti][0]) / (next[0] - TIERS[ti][0]) : 1;
   const R = 52, CIRC = 2 * Math.PI * R;
 
-  const Item = ({ n, label, value, danger, onPress, right }: { n: IconName; label: string; value?: string; danger?: boolean; onPress?: () => void; right?: React.ReactNode }) => (
+  const Item = ({ n, lead, label, value, danger, onPress, right }: { n: IconName; lead?: React.ReactNode; label: string; value?: string; danger?: boolean; onPress?: () => void; right?: React.ReactNode }) => (
     <Pressable onPress={onPress} style={st.mi} accessibilityRole="button">
-      <Icon n={n} c={danger ? C.danger : C.primary} />
+      {lead ?? <Icon n={n} c={danger ? C.danger : C.primary} />}
       <T v="bodyStrong" c={danger ? C.danger : C.ink} style={{ flex: 1 }}>{label}</T>
       {value ? <T v="caption" c={C.ink2} style={{ fontSize: 13.5 }}>{value}</T> : null}
       {right ?? (!danger && <Icon n="right" c={C.ink3} />)}
@@ -93,7 +93,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
             <View style={st.menu}>
               <Item n="school" label={s.acad.uni.replace(/\s*\(.*\)$/, '')} value="" onPress={() => nav.push({ name: 'courses' })} />
               <Item n="book" label={`${s.acad.dept} · ${s.acad.level} Level`} value={`${s.acad.courses.length} courses`} onPress={() => nav.push({ name: 'courses' })} />
-              <Item n="sparkle" label="Pro plan" value={s.pro ? 'Active' : `${s.freeUploads} free upload`} onPress={() => (s.pro ? toast('Pro is active') : paywall())} />
+              <Item n="sparkle" lead={<PremiumIcon s={20} />} label="Pro plan" value={s.pro ? 'Active' : `${s.freeUploads} free upload`} onPress={() => (s.pro ? toast('Pro is active') : paywall())} />
             </View>
           </>
         )}

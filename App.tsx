@@ -23,6 +23,7 @@ import Notes from './src/study/Notes';
 import Practice from './src/study/Practice';
 import Review from './src/study/Review';
 import Upload from './src/study/Upload';
+import AllCourses from './src/study/AllCourses';
 import { C } from './src/theme';
 import { Overlays, Tab, TabBar } from './src/ui';
 
@@ -34,6 +35,7 @@ function Screen({ r }: { r: Route }) {
     case 'notes': return <Notes id={r.id} page={r.page} />;
     case 'review': return <Review id={r.id} />;
     case 'courses': return <Courses />;
+    case 'allCourses': return <AllCourses />;
     case 'profile': return null;
   }
 }

@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { haptic } from '../sound';
 import { useStore } from '../store';
 import { C, F, naira } from '../theme';
@@ -13,6 +13,28 @@ const PERKS: [IconName, string, string][] = [
   ['calendar', 'Revision check-ins', 'Fresh questions on weak topics a few days later.'],
 ];
 
+// 💎 is the one premium mark across the app (Pro badges, upsells, paywall).
+export const PREMIUM = '💎';
+export function PremiumIcon({ s = 16 }: { s?: number }) {
+  return <T style={{ fontSize: s, lineHeight: s * 1.25 }} accessibilityLabel="Pro">{PREMIUM}</T>;
+}
+
+// Cream note shown above upload buttons: free uploads left, or Pro status.
+export function PremiumNote({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { s } = useStore();
+  const paywall = usePaywall();
+  const msg = s.pro ? 'Pro · unlimited uploads' : s.freeUploads > 0 ? `${s.freeUploads} free upload${s.freeUploads > 1 ? 's' : ''} left · ` : 'No free uploads left · ';
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, backgroundColor: '#F8EEDC' }, style]}>
+      <PremiumIcon s={18} />
+      <T v="label" style={{ fontFamily: F.m, flex: 1 }}>
+        {msg}
+        {!s.pro && <T v="label" onPress={() => paywall()} style={{ textDecorationLine: 'underline' }} accessibilityRole="link">Pro unlocks unlimited</T>}
+      </T>
+    </View>
+  );
+}
+
 export function usePaywall() {
   const { s, set } = useStore();
   const sheet = useSheet();
@@ -22,7 +44,7 @@ export function usePaywall() {
       <View>
         <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, overflow: 'hidden' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><T v="label" c={C.night} style={{ fontFamily: F.x }}>PRO</T></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><PremiumIcon s={13} /><T v="label" c={C.night} style={{ fontFamily: F.x }}>PRO</T></View>
             <T v="caption" c={C.soft}>{s.freeUploads > 0 ? `${s.freeUploads} free upload left` : 'Your free upload is used'}</T>
           </View>
           <T v="title" c={C.white} style={{ marginTop: 12, fontSize: 24, lineHeight: 30 }}>Turn every lecture into practice</T>
@@ -40,7 +62,7 @@ export function usePaywall() {
             </View>
           ))}
         </View>
-        <Btn kind="gold" icon="sparkle" label={`Start Pro · ${naira(STUDY.proPrice)}/month`} onPress={() => {
+        <Btn kind="gold" label={`${PREMIUM}  Start Pro · ${naira(STUDY.proPrice)}/month`} onPress={() => {
           set((p) => ({ ...p, pro: true }));
           haptic.win();
           toast('Pro is on — upload away');

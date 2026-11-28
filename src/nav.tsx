@@ -8,6 +8,7 @@ export type Route =
   | { name: 'notes'; id: string; page: number }
   | { name: 'review'; id: string }
   | { name: 'courses' }
+  | { name: 'allCourses' }
   | { name: 'profile' };
 
 export type Nav = {

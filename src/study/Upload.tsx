@@ -8,6 +8,7 @@ import { C, F } from '../theme';
 import { Btn, Icon, IconName, T, useToast } from '../ui';
 import { analyse, Kind, pickNotes, Picked } from './ai';
 import { TEMPLATES, templateFor } from './content';
+import { PremiumNote } from './Paywall';
 
 const KINDS: [Kind, IconName, string, string][] = [
   ['pdf', 'file', 'PDF', 'Lecture notes or handouts'],
@@ -100,7 +101,7 @@ export default function Upload({ code: code0, kind: kind0 }: { code?: string; ki
         <T v="heading" style={{ flex: 1, textAlign: 'center' }}>Upload notes</T>
         <View style={st.ib} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140, gap: 22 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 230, gap: 22 }}>
         <View style={{ gap: 10 }}>
           <T v="label" c={C.ink2}>Course</T>
           {courses.map((c) => (
@@ -134,7 +135,9 @@ export default function Upload({ code: code0, kind: kind0 }: { code?: string; ki
         )}
       </ScrollView>
       <View style={[st.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Btn icon="upload" label={kind === 'photos' ? 'Choose photos' : `Choose ${kind === 'pdf' ? 'PDF' : 'slides'}`} onPress={choose} disabled={!course} />
+        <PremiumNote style={{ marginBottom: 14 }} />
+        <View style={st.rule} />
+        <Btn label={`Upload ${KINDS.find(([k]) => k === kind)![2]}`} onPress={choose} disabled={!course} />
       </View>
     </View>
   );
@@ -149,7 +152,8 @@ const st = StyleSheet.create({
   ring: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line },
   kind: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 14, paddingHorizontal: 8, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line },
   tip: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: C.soft },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, backgroundColor: 'rgba(248,247,252,0.96)', borderTopWidth: 1, borderColor: C.line },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: 'rgba(248,247,252,0.96)' },
+  rule: { height: 1, backgroundColor: C.line, marginHorizontal: -16, marginBottom: 16 },
   orbit: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: C.soft, borderTopColor: C.primary, borderRightColor: C.gold },
   core: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', shadowColor: C.primary, shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line },

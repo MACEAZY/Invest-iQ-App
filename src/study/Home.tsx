@@ -1,16 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Animated, Easing, LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import { useNav } from '../nav';
 import { useStore } from '../store';
 import { C, F } from '../theme';
-import { Avatar, Icon, IconName, T, TAB_SPACE } from '../ui';
+import { Avatar, Btn, Icon, T, TAB_SPACE } from '../ui';
 import { STUDY, TEMPLATES } from './content';
 import { liveStreak, practisedToday } from './logic';
-import { usePaywall } from './Paywall';
+import { PremiumIcon, usePaywall } from './Paywall';
 
 const greet = () => {
   const h = new Date().getHours();
@@ -19,7 +19,7 @@ const greet = () => {
 const fmtDay = (ts: number) => new Date(ts).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function StudyHome() {
-  const { s } = useStore();
+  const { s, set } = useStore();
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const paywall = usePaywall();
@@ -30,6 +30,18 @@ export default function StudyHome() {
   const checks = s.reviews.filter((r) => r.status !== 'passed').sort((a, b) => a.dueAt - b.dueAt);
   const due = checks.filter((r) => r.dueAt <= now);
   const R = 24, CIRC = 2 * Math.PI * R;
+  const todayKey = new Date().toDateString();
+  const heroHidden = s.heroLaterOn === todayKey;
+  const slide = useRef(new Animated.Value(0)).current;
+  const [heroW, setHeroW] = useState(400);
+  // "Do this later": slide the card off to the left, then close the gap. Back tomorrow.
+  const later = () => {
+    Animated.timing(slide, { toValue: -(heroW + 40), duration: 320, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      set((p) => ({ ...p, heroLaterOn: todayKey }));
+      slide.setValue(0);
+    });
+  };
 
   const upload = (kind?: 'pdf' | 'slides' | 'photos', code?: string) => {
     if (!s.pro && s.freeUploads <= 0) return paywall(() => nav.push({ name: 'upload', kind, code }));
@@ -107,31 +119,32 @@ export default function StudyHome() {
       )}
 
       {/* Upload hero */}
-      <View style={st.hero}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={st.badge}><Icon n="sparkle" c={C.primary} s={14} /><T v="caption" c={C.primary} style={{ fontFamily: F.b }}>AI practice</T></View>
-          <T v="caption" c={s.pro ? C.success : C.ink2} style={{ fontFamily: F.b }}>{s.pro ? 'Pro · unlimited' : s.freeUploads > 0 ? `${s.freeUploads} free upload` : 'Pro feature'}</T>
-        </View>
-        <T v="title" style={{ marginTop: 10, fontSize: 21, lineHeight: 27 }}>Turn your lecture notes into practice questions</T>
-        <T v="body" c={C.ink2} style={{ marginTop: 4 }}>Get rewarded as you practise and see what to revise before your exam.</T>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-          {([['pdf', 'file', 'PDF'], ['slides', 'slides', 'Slides'], ['photos', 'camera', 'Photos']] as ['pdf' | 'slides' | 'photos', IconName, string][]).map(([k, n, l]) => (
-            <Pressable key={k} onPress={() => upload(k)} style={({ pressed }) => [st.up, pressed && { transform: [{ scale: 0.97 }] }]} accessibilityRole="button" accessibilityLabel={`Upload ${l}`}>
-              <Icon n={n} c={C.primary} />
-              <T v="label">{l}</T>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+      {!heroHidden && (
+        <Animated.View onLayout={(e) => setHeroW(e.nativeEvent.layout.width)} style={[st.hero, { transform: [{ translateX: slide }] }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={st.badge}><Icon n="sparkle" c={C.primary} s={14} /><T v="caption" c={C.primary} style={{ fontFamily: F.b }}>AI practice</T></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <PremiumIcon s={13} />
+              <T v="caption" c={s.pro ? C.success : C.ink2} style={{ fontFamily: F.b }}>{s.pro ? 'Pro · unlimited' : s.freeUploads > 0 ? `${s.freeUploads} free upload` : 'Pro feature'}</T>
+            </View>
+          </View>
+          <T v="title" style={{ marginTop: 10, fontSize: 21, lineHeight: 27 }}>Turn your lecture notes into practice questions</T>
+          <T v="body" c={C.ink2} style={{ marginTop: 4 }}>Get rewarded as you practise and see what to revise before your exam.</T>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+            <Btn kind="outline" label="Do this later" onPress={later} style={{ flex: 1 }} />
+            <Btn kind="gold" label="Upload" onPress={() => upload()} style={{ flex: 1 }} />
+          </View>
+        </Animated.View>
+      )}
 
       {/* Courses */}
-      <View style={{ paddingHorizontal: 20, marginTop: 20, gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T v="heading">My courses</T>
-          <Pressable onPress={() => nav.push({ name: 'courses' })} hitSlop={8}><T v="label" c={C.primary}>Edit</T></Pressable>
+      <View style={{ marginTop: 22, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }}>
+          <T v="heading" style={{ fontSize: 18 }}>My courses</T>
+          {acad.courses.length > 0 && <Pressable onPress={() => nav.push({ name: 'allCourses' })} hitSlop={8} accessibilityRole="button"><T v="bodyStrong" c={C.primary}>See All</T></Pressable>}
         </View>
-        {acad.courses.length === 0 && (
-          <Pressable onPress={() => nav.push({ name: 'courses' })} style={[st.card, { borderStyle: 'dashed', borderColor: '#CFC7F5' }]} accessibilityRole="button">
+        {acad.courses.length === 0 ? (
+          <Pressable onPress={() => nav.push({ name: 'courses' })} style={[st.card, { marginHorizontal: 20, borderStyle: 'dashed', borderColor: '#CFC7F5' }]} accessibilityRole="button">
             <View style={st.code}><Icon n="plus" c={C.primary} s={20} /></View>
             <View style={{ flex: 1 }}>
               <T v="bodyStrong">Add your courses</T>
@@ -139,28 +152,24 @@ export default function StudyHome() {
             </View>
             <Icon n="right" c={C.ink3} s={20} />
           </Pressable>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
+            {acad.courses.map((c) => {
+              const decks = s.decks.filter((d) => d.code === c.code);
+              const best = decks.reduce<number | null>((m, d) => (d.best == null ? m : Math.max(m ?? 0, d.best)), null);
+              return (
+                <Pressable key={c.code} onPress={() => (decks[0] ? nav.push({ name: 'deck', id: decks[0].id }) : upload(undefined, c.code))}
+                  style={({ pressed }) => [st.cc, pressed && { transform: [{ scale: 0.97 }] }]} accessibilityRole="button" accessibilityLabel={`${c.code} ${c.title}`}>
+                  <View style={st.ccIcon}><Icon n="book" c={C.primary} s={18} /></View>
+                  <T v="bodyStrong" style={{ fontSize: 18, marginTop: 12 }}>{c.code}</T>
+                  <T v="caption" c={C.ink3} style={{ marginTop: 6 }} numberOfLines={1}>
+                    {decks.length ? `${decks.length} deck${decks.length > 1 ? 's' : ''}${best != null ? ` · ${best}%` : ''}` : 'No uploads'}
+                  </T>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         )}
-        {acad.courses.map((c) => {
-          const decks = s.decks.filter((d) => d.code === c.code);
-          const best = decks.reduce<number | null>((m, d) => (d.best == null ? m : Math.max(m ?? 0, d.best)), null);
-          const weak = s.reviews.filter((r) => r.code === c.code && r.status !== 'passed').length;
-          return (
-            <Pressable key={c.code} onPress={() => (decks[0] ? nav.push({ name: 'deck', id: decks[0].id }) : upload(undefined, c.code))} style={st.card} accessibilityRole="button">
-              <View style={st.code}><T v="caption" c={C.primary} style={{ fontFamily: F.x }}>{c.code.split(' ')[0]}</T><T v="caption" c={C.primary} style={{ fontFamily: F.x, lineHeight: 14 }}>{c.code.split(' ')[1] ?? ''}</T></View>
-              <View style={{ flex: 1 }}>
-                <T v="bodyStrong" numberOfLines={1}>{c.title}</T>
-                <T v="caption" c={C.ink2}>
-                  {decks.length ? `${decks.length} upload${decks.length > 1 ? 's' : ''}${best != null ? ` · best ${best}%` : ''}${weak ? ` · ${weak} to revise` : ''}` : 'No notes yet — tap to upload'}
-                </T>
-              </View>
-              {best != null ? (
-                <View style={[st.score, { backgroundColor: best >= 75 ? C.successSoft : best >= 50 ? C.goldSoft : C.dangerSoft }]}>
-                  <T v="label" c={best >= 75 ? C.success : best >= 50 ? '#B97A0C' : C.danger}>{best}%</T>
-                </View>
-              ) : <Icon n="upload" c={C.ink3} s={20} />}
-            </Pressable>
-          );
-        })}
       </View>
 
       {/* Recent uploads */}
@@ -197,5 +206,6 @@ const st = StyleSheet.create({
   score: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   hero: { marginHorizontal: 20, marginTop: 20, padding: 16, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, shadowColor: '#3A2381', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  up: { flex: 1, height: 74, borderRadius: 16, backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  cc: { width: 150, padding: 16, borderRadius: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line },
+  ccIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
 });
