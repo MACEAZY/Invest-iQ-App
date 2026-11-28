@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import {RULES} from '../data';
 import { useMoney } from '../sheets';
 import { HistType, useStore } from '../store';
@@ -24,40 +25,57 @@ export default function History({ onProfile }: { onProfile: () => void }) {
   const insets = useSafeAreaInsets();
   const money = useMoney();
   const [f, setF] = useState('all');
-  const month = s.hist.filter((h) => Date.now() - h.ts < 30 * 864e5);
-  const won = month.filter((h) => h.t === 'win' || h.t === 'gwin').reduce((a, h) => a + h.a, 0);
-  const lost = month.filter((h) => h.t === 'loss').reduce((a, h) => a - h.a, 0);
+  const wonIn = (from: number, to: number) => s.hist.filter((h) => (h.t === 'win' || h.t === 'gwin') && Date.now() - h.ts >= from * 864e5 && Date.now() - h.ts < to * 864e5).reduce((a, h) => a + h.a, 0);
+  const won = wonIn(0, 7);
+  const prev = wonIn(7, 14);
+  const change = prev > 0 ? Math.round(((won - prev) / prev) * 100) : null; // vs the 7 days before
   const list = s.hist.filter((h) => f === 'all' || h.t === f || (f === 'win' && (h.t === 'gwin' || h.t === 'refund')));
   let last = '';
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: TAB_SPACE + 20 }} showsVerticalScrollIndicator={false}>
       <View style={st.bar}>
-        <T v="title" style={{ flex: 1 }}>History</T>
+        <T v="title" style={{ flex: 1 }}>Wallet History</T>
         <Pressable onPress={onProfile} accessibilityLabel="Profile" style={st.me}><Avatar i={s.photo ?? s.avatar} size={42} /></Pressable>
       </View>
-      <LinearGradient colors={[C.night, '#2C1677']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.sum}>
+      <LinearGradient colors={[C.night, '#2B1778']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.sum}>
         <View style={st.decor} />
-        <T v="caption" c={C.soft}>Available to withdraw</T>
-        <T v="display" c={C.white} style={{ marginTop: 2, marginBottom: 12 }}>{naira(s.winnings, 2)}</T>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {[['Won · 30 days', won], ['Lost · 30 days', lost]].map(([l, v]) => (
-            <View key={l as string} style={st.box}><T v="caption" c={C.soft}>{l}</T><T v="heading" c={C.white} style={{ fontFamily: F.x }}>{naira(v as number)}</T></View>
-          ))}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View>
+            <T v="caption" c={C.soft} style={{ opacity: 0.7 }}>Play Wallet</T>
+            <T v="display" c={C.white} style={{ fontSize: 24, lineHeight: 32 }}>{naira(s.deposit, 2)}</T>
+          </View>
+          <View>
+            <T v="caption" c={C.soft} style={{ opacity: 0.7 }}>Available to withdraw</T>
+            <T v="display" c={C.white} style={{ fontSize: 24, lineHeight: 32 }}>{naira(s.winnings, 2)}</T>
+          </View>
+        </View>
+        <View style={st.box}>
+          <View style={{ flex: 1 }}>
+            <T v="caption" c={C.soft}>Won · Last 7 days</T>
+            <T v="label" c={C.white} style={{ fontSize: 16, lineHeight: 26 }}>{naira(won)}</T>
+          </View>
+          {change !== null && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }} accessibilityLabel={`${change >= 0 ? 'Up' : 'Down'} ${Math.abs(change)} percent on the week before`}>
+              <Trend down={change < 0} />
+              <T v="caption" c={C.soft}>{change >= 0 ? '+' : '−'}{Math.abs(change)}%</T>
+            </View>
+          )}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-          <Pressable onPress={money.withdraw} disabled={s.winnings < RULES.minWithdraw} style={[st.act, { backgroundColor: C.gold, opacity: s.winnings < RULES.minWithdraw ? 0.45 : 1 }]}>
-            <Icon n="up" c={C.night} s={18} w={2} /><T v="label" c={C.night}>Withdraw</T>
+          <Pressable onPress={money.withdraw} disabled={s.winnings < RULES.minWithdraw} accessibilityRole="button"
+            style={({ pressed }) => [st.act, st.gold, s.winnings < RULES.minWithdraw && st.goldOff, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <T v="label" c={s.winnings < RULES.minWithdraw ? C.gold2 : C.night} style={{ fontSize: 16, lineHeight: 26 }}>↑  Withdraw</T>
           </Pressable>
-          <Pressable onPress={() => money.topUp()} style={[st.act, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
-            <Icon n="plus" c={C.white} s={18} w={2} /><T v="label" c={C.white}>Top up · {naira(s.deposit)}</T>
+          <Pressable onPress={() => money.topUp()} accessibilityRole="button" style={({ pressed }) => [st.act, { backgroundColor: 'rgba(255,255,255,0.14)' }, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <Icon n="plus" c={C.white} s={18} w={2} /><T v="label" c={C.white} style={{ lineHeight: 24 }}>Top up · {naira(s.deposit)}</T>
           </Pressable>
         </View>
       </LinearGradient>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 14 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 }}>
         {FILTERS.map(([k, l]) => <Chip key={k} label={l} on={f === k} onPress={() => setF(k)} />)}
       </ScrollView>
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={{ paddingHorizontal: 16 }}>
         {list.length === 0 && (
           <View style={{ alignItems: 'center', padding: 40, gap: 8 }}>
             <Icon n="clock" c={C.ink3} s={36} />
@@ -71,7 +89,7 @@ export default function History({ onProfile }: { onProfile: () => void }) {
           const [ic, bg, fg] = LOOK[h.t];
           return (
             <View key={h.ts + '-' + i}>
-              {head && <T v="caption" c={C.ink2} style={{ fontFamily: F.b, fontSize: 12.5, marginTop: 6, marginBottom: 8, marginLeft: 4 }}>{d}</T>}
+              {head && <T v="caption" c={C.ink2} style={{ fontFamily: F.b, marginTop: 6, marginBottom: 8, marginLeft: 4 }}>{d}</T>}
               <View style={st.item}>
                 <Tile n={ic} bg={bg} fg={fg} />
                 <View style={{ flex: 1 }}>
@@ -79,8 +97,8 @@ export default function History({ onProfile }: { onProfile: () => void }) {
                   <T v="caption" c={C.ink2}>{h.sub} · {new Date(h.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</T>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <T v="label" c={h.a > 0 ? C.success : h.t === 'loss' ? C.danger : C.ink} style={{ fontFamily: F.x, fontSize: 15 }}>{h.a > 0 ? '+' : '−'}{naira(Math.abs(h.a))}</T>
-                  {h.st && <T v="caption" c={h.st === 'Completed' ? C.success : '#C4840F'} style={{ fontFamily: F.b, fontSize: 11.5 }}>{h.st}</T>}
+                  <T v="label" c={h.a > 0 ? C.success : h.t === 'loss' ? C.danger : C.ink} style={{ fontFamily: F.x, fontSize: 16, lineHeight: 26 }}>{h.a > 0 ? '+' : '−'}{naira(Math.abs(h.a))}</T>
+                  {h.st && <T v="caption" c={h.st === 'Completed' ? C.success : C.gold} style={{ fontFamily: F.b }}>{h.st}</T>}
                 </View>
               </View>
             </View>
@@ -91,12 +109,21 @@ export default function History({ onProfile }: { onProfile: () => void }) {
   );
 }
 
+/** Trending arrow from Figma ("Trending up"); flipped red when the week is down. */
+const Trend = ({ down }: { down?: boolean }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" style={down ? { transform: [{ scaleY: -1 }] } : undefined} accessible={false}>
+    <Path d="M23 6L13.5 15.5L8.5 10.5L1 18M23 12V6H17" stroke={down ? C.danger : '#14AE5C'} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  </Svg>
+);
+
 const st = StyleSheet.create({
   bar: { height: 64, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 16 },
   me: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
-  sum: { marginHorizontal: 20, marginTop: 4, borderRadius: 24, padding: 18, overflow: 'hidden' },
-  decor: { position: 'absolute', right: -40, bottom: -60, width: 180, height: 180, borderRadius: 90, borderWidth: 26, borderColor: 'rgba(255,255,255,0.05)' },
-  box: { flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
+  sum: { marginHorizontal: 16, marginTop: 6, borderRadius: 24, padding: 18, overflow: 'hidden' },
+  decor: { position: 'absolute', left: 230, top: 90, width: 180, height: 180, borderRadius: 90, borderWidth: 26, borderColor: 'rgba(255,255,255,0.05)' },
+  box: { flexDirection: 'row', marginTop: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
+  goldOff: { backgroundColor: 'rgba(245,184,61,0.22)', shadowOpacity: 0 },
+  gold: { backgroundColor: C.gold, shadowColor: C.gold, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 10 } },
   act: { flex: 1, height: 42, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, marginBottom: 8 },
 });
