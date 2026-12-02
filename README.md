@@ -10,19 +10,13 @@ Investiq is a mobile app for Nigerian university students. Students upload lectu
 
 | Folder | What it is | Live at |
 | --- | --- | --- |
-| [`website/`](website/) | Public waitlist site (static HTML, CSS, JS), desktop and mobile layouts | https://investiq.study |
+| [investiq-Website](https://github.com/MACEAZY/investiq-Website) | Public waitlist site (separate repo) | https://investiq.study |
 | [`mobile/`](mobile/) | Expo student app for iOS, Android and web | https://investiq-app-xi.vercel.app (web) |
 | [`docs/`](docs/) | Product updates, decisions and wallet rules | |
 
-## Run the website
+## Run the website (separate repo)
 
-```bash
-cd website
-python3 -m http.server 8080   # or: npx serve .
-# open http://localhost:8080
-```
-
-No install or build step. Vercel serves the folder as is.
+See the [investiq-Website](https://github.com/MACEAZY/investiq-Website) README.
 
 ## Run the app
 

@@ -1,6 +1,6 @@
-This repository holds two InvestiQ projects. Work inside the folder for the project you are changing.
+This repository holds the InvestiQ student app. The waitlist website is a separate repository.
 
-- `website/` — the public waitlist site served at https://investiq.study. Plain static HTML, CSS and JavaScript with no build step. It is live: treat every change as a production change.
+- The public waitlist site (investiq.study) lives in its own repo, `MACEAZY/investiq-Website`, and is not in this repository. Change it there, through its pull request and preview flow.
 - `mobile/` — the Expo student app for iOS, Android and web. Read `mobile/AGENTS.md` before touching it.
 
 ## PM sync (required on every change, in either folder)
