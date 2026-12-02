@@ -6,21 +6,33 @@ Investiq is a mobile app for Nigerian university students. Students upload lectu
 
 > The AI note reading, payments and OTP are simulated in this prototype. Data is stored on the device only.
 
-## Stack
+## Repository layout
+
+| Folder | What it is | Live at |
+| --- | --- | --- |
+| [investiq-Website](https://github.com/MACEAZY/investiq-Website) | Public waitlist site (separate repo) | https://investiq.study |
+| [`mobile/`](mobile/) | Expo student app for iOS, Android and web | https://investiq-app-xi.vercel.app (web) |
+| [`docs/`](docs/) | Product updates, decisions and wallet rules | |
+
+## Run the website (separate repo)
+
+See the [investiq-Website](https://github.com/MACEAZY/investiq-Website) README.
+
+## Run the app
 
 Expo SDK 58 · React Native 0.88 · TypeScript · runs in **Expo Go** (no custom native code).
 
-## Run it
-
 ```bash
+cd mobile
 npm install
 npx expo start      # scan the QR code with the Camera app (iOS) or Expo Go (Android)
 npx expo start -c   # same, clearing the bundler cache
+npx expo start --web
 ```
 
-Web preview: `npx expo start --web`
+Web build: `npx expo export -p web --output-dir dist` (from `mobile/`).
 
-## What's in it
+## What's in the app (`mobile/`)
 
 | Area | Where |
 | --- | --- |

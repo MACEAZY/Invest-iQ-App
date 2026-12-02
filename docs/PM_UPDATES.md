@@ -14,6 +14,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 - **Stage:** a clickable front-end prototype (Expo / React Native, tested on iPhone via Expo Go). The Figma design and the app are in sync.
 - **Not real yet:** there is no backend. AI note reading, OTP, payments, top-ups, withdrawals and the leaderboard are simulated, and data lives on the phone.
 - **Domain:** investiq.study
+- **Repos:** the app is `MACEAZY/Invest-iQ-App` (`mobile/` is the Expo app). The waitlist site is its own repo, `MACEAZY/investiq-Website`, with a preview-then-approve release rule.
 - **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
 - **Money:** two balances, the Play wallet and Available to withdraw. The rules are in [`WALLET.md`](WALLET.md).
 - **Pricing:**
@@ -37,6 +38,19 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-02 16:10 · Website split into its own repo; app repo keeps mobile/ (branch only)
+
+- The waitlist site now lives in `MACEAZY/investiq-Website` (PR #1 merged: release rule and preview flow). The `website/` copy was removed from the app branch.
+- The app branch `chore/organize-investiq` holds the move of the Expo app into `mobile/`, with no app code change. Not merged.
+- Decision for Israel: set the `investiq-app` Vercel Root Directory to `mobile` before merging.
+
+### 2026-12-02 14:40 · Repo reorganized into website/ and mobile/ (branch only, superseded)
+
+- On branch `chore/organize-investiq`: the Expo app moved into `mobile/`, and the waitlist site (from the investiq-coming-soon repo, with its full history) now lives in `website/`.
+- No screen, copy or behavior changed in either project. Every file is identical to what was live before the move.
+- Not merged and not deployed. investiq.study is untouched.
+- Decision for Israel: merging needs one Vercel setting first (the app project's Root Directory set to `mobile`), and a choice on whether investiq.study should deploy from this repo.
 
 ### 2026-12-02 13:30 · App now live on the web (mobile browser)
 - The Expo app now exports to web (`npx expo export -p web`) and is live at https://investiq-app-xi.vercel.app — same screens, same code, no install needed. Tested at a 390×844 mobile viewport: onboarding, skip-to-login, no console errors.
