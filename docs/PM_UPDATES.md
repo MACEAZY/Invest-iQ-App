@@ -14,6 +14,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 - **Stage:** a clickable front-end prototype (Expo / React Native, tested on iPhone via Expo Go). The Figma design and the app are in sync.
 - **Not real yet:** there is no backend. AI note reading, OTP, payments, top-ups, withdrawals and the leaderboard are simulated, and data lives on the phone.
 - **Domain:** investiq.study
+- **Repo layout (on branch `chore/organize-investiq`, not merged yet):** `website/` is the waitlist site, `mobile/` is the Expo app, `docs/` is this feed.
 - **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
 - **Money:** two balances, the Play wallet and Available to withdraw. The rules are in [`WALLET.md`](WALLET.md).
 - **Pricing:**
@@ -37,6 +38,13 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-02 14:40 · Repo reorganized into website/ and mobile/ (branch only)
+
+- On branch `chore/organize-investiq`: the Expo app moved into `mobile/`, and the waitlist site (from the investiq-coming-soon repo, with its full history) now lives in `website/`.
+- No screen, copy or behavior changed in either project. Every file is identical to what was live before the move.
+- Not merged and not deployed. investiq.study is untouched.
+- Decision for Israel: merging needs one Vercel setting first (the app project's Root Directory set to `mobile`), and a choice on whether investiq.study should deploy from this repo.
 
 ### 2026-12-02 13:30 · App now live on the web (mobile browser)
 - The Expo app now exports to web (`npx expo export -p web`) and is live at https://investiq-app-xi.vercel.app — same screens, same code, no install needed. Tested at a 390×844 mobile viewport: onboarding, skip-to-login, no console errors.
