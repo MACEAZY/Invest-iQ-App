@@ -24,9 +24,9 @@ img { display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .intro { display: flex; flex-direction: column; align-items: center; gap: 17px; padding: 92px 14px 0; text-align: center; }
 .brand picture { display: block; }
-.hero-copy { display: grid; gap: 7px; width: min(100%, 514px); }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; width: min(100%, 514px); }
 .hero-copy h1, .hero-copy p { margin: 0; }
-.hero-copy h1 { font-size: 4rem; font-weight: 600; line-height: 76px; letter-spacing: -.64px; }
+.hero-copy h1 { font-size: 4rem; font-weight: 600; line-height: 76px; letter-spacing: -.64px; white-space: nowrap; }
 .hero-tagline { font-size: 1.75rem; font-weight: 500; line-height: 40px; letter-spacing: -.28px; color: #625d70; }
 .hero-description { color: var(--muted); line-height: 26px; text-wrap: pretty; }
 .waitlist { position: relative; display: flex; align-items: center; gap: 5px; width: min(100%, 468px); min-height: 60px; padding: 4px; border: 1px solid var(--line); border-radius: 30px; background: #fff; box-shadow: 0 4px 13px #1f12400f; }
@@ -41,7 +41,7 @@ img { display: block; }
 .launch-status { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 18px; background: var(--lavender); color: var(--violet); font-weight: 700; white-space: nowrap; }
 
 .preview { overflow: hidden; }
-.preview-stage { position: relative; isolation: isolate; width: min(100%, 1440px); height: 502px; margin-inline: auto; }
+.preview-stage { position: relative; isolation: isolate; width: min(100%, 1440px); height: 502px; margin-inline: auto; overflow: hidden; }
 .preview-glow { position: absolute; z-index: -1; top: -5px; left: 50%; transform: translateX(-50%); pointer-events: none; }
 .preview-device { position: absolute; top: 39px; left: 50%; transform: translateX(-50%); width: 428px; height: 940px; padding: 6px; border: 2px solid #4d4269; border-radius: 55px; overflow: hidden; background: var(--night); box-shadow: 0 18px 40px #1f124040; }
 .device-screen { position: relative; width: 412px; height: 892px; overflow: hidden; border-radius: 46px; background: var(--paper); }
@@ -65,8 +65,8 @@ img { display: block; }
 .app-option small { margin-top: 2px; color: var(--muted); font-size: .75rem; line-height: 18px; }
 .app-radio { margin-left: auto; }
 .app-plan { display: flex; align-items: center; gap: 8px; padding: 12px; margin: 0; border-radius: 14px; background: #fff4dc; font-size: .75rem; }
-.device-fade { position: absolute; inset: auto 0 -2px; height: 220px; background: linear-gradient(transparent, var(--paper) 84%); pointer-events: none; }
-.preview-card { position: absolute; z-index: 1; display: flex; align-items: center; gap: 9px; padding: 8px 13px 8px 9px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 8px 23px #1f124024; font-size: .75rem; line-height: 18px; }
+.device-fade { position: absolute; z-index: 1; inset: auto 0 0; height: 220px; background: linear-gradient(transparent, var(--paper) 84%, var(--paper)); pointer-events: none; }
+.preview-card { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 8px 13px 8px 9px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 8px 23px #1f124024; font-size: .75rem; line-height: 18px; }
 .preview-icon { width: 36px; height: 36px; }
 .preview-label { top: 91px; left: max(9px, calc(50% - 318px)); }
 .preview-label strong, .preview-label small { display: block; }
@@ -112,7 +112,7 @@ footer { padding: 92px 16px 45px; color: var(--muted); text-align: center; font-
   .desktop-only { display: none; }
   .intro { padding-top: 52px; }
   .hero-copy { width: min(100%, 362px); }
-  .hero-copy h1 { font-size: 2.75rem; line-height: 54px; letter-spacing: -.44px; }
+  .hero-copy h1 { font-size: 2.75rem; line-height: 54px; letter-spacing: -.44px; white-space: normal; }
   .hero-description { font-size: .875rem; font-weight: 500; line-height: 24px; }
   .waitlist { flex-direction: column; gap: 12px; max-width: 362px; border-radius: 12px; background: transparent; }
   .waitlist input[type=email] { width: 100%; min-height: 44px; border-radius: 8px; }
