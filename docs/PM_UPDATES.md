@@ -38,6 +38,12 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-02 13:30 · App now live on the web (mobile browser)
+- The Expo app now exports to web (`npx expo export -p web`) and is live at https://investiq-app-xi.vercel.app — same screens, same code, no install needed. Tested at a 390×844 mobile viewport: onboarding, skip-to-login, no console errors.
+- New Vercel project **investiq-app**, linked to this GitHub repo's `main` branch, so every future push auto-deploys the web build.
+- Not yet on investiq.study — that domain already serves Israel's own actively-maintained "coming soon" waitlist site (separate repo, `MACEAZY/investiq-coming-soon`), so this deploy deliberately didn't touch it. If a subdomain like `app.investiq.study` should point here, that needs Israel (I don't have access to manage that domain from here — `get_domain` came back 403, it's outside this Vercel scope).
+- Nothing about the app changed — this is only a new place to run the existing build.
+
 ### 2026-12-02 13:19 · Domain acquired: investiq.study
 - No code change yet. Israel's secured the domain https://investiq.study/ for the project.
 - Not wired into anything yet — app.json has no associated domains, universal links, or web config pointing at it. Worth deciding what the domain is for first (marketing site, app download/deep-link page, or both) before building against it.
