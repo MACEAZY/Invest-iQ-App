@@ -116,7 +116,7 @@ footer { padding: 92px 16px 45px; color: var(--muted); text-align: center; font-
   .hero-description { font-size: .875rem; font-weight: 500; line-height: 24px; }
   .waitlist { flex-direction: column; gap: 12px; max-width: 362px; border-radius: 12px; background: transparent; }
   .waitlist input[type=email] { width: 100%; min-height: 44px; border-radius: 8px; }
-  .waitlist button { flex: none; width: 100%; min-height: 50px; }
+  .waitlist button { flex: none; width: 100%; min-height: 50px; border-radius: 999px; }
   .launch-meta { flex-direction: column; }
   .preview-stage { width: min(100%, 390px); height: 359px; }
   .preview-device { top: 35px; width: 279px; height: 650px; border-radius: 38px; }
