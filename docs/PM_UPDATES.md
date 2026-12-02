@@ -37,6 +37,13 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-02 12:50 · Figma file: cleaned up into per-flow sections
+- No app/code change — this is a Figma-organization pass, done at Israel's request to match how the KD-Ride reference file sections its screens (one named section per flow, screens laid out left-to-right inside it).
+- The old single 27-child "Spin to Play — Screens" section was split into 9 named sections: Login, Play to Earn, Genius mode, Wallet, Notifications, Choose category, Leaderboard, Profile, Paid spins.
+- "Study feature — Screens" renamed to **Study feature**; "New User" renamed to **Onboarding — Welcome rewards**.
+- Stray duplicate frames (a loose extra "01 · Login", three orphaned "Generated Image" frames, one misplaced duplicate of "S7 · Reading your notes" sitting inside the Onboarding section, one duplicate "00.1 · Onboarding — Rewarding intelligence" inside the New User section) were moved into the existing **Trash** section, not deleted, and Trash was resized to enclose everything in it.
+- **Flagged, not touched:** the "Onboarding" section still has 5 near-identical copies of "S1 · Setup — University" (ids 30:2665, 49:5243, 49:5458, 49:5640, 49:5754). Couldn't tell which is the final version without risking deleting the right one — worth Israel picking the keeper and the rest can go to Trash.
+
 ### 2026-11-28 14:20 · Navigation: new tab bar
 - The tabs are now **Study · Spin to Earn · Leaderboard · Play Wallet**. "Spin & Earn" was renamed, and the History tab became Play Wallet, with a wallet icon. It still opens Wallet History.
 - The new bar style from Figma: 12px corners, a thin border, a softer shadow, 4 evenly spaced tabs, and an active pill that grows from 40 to 56px.
