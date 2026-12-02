@@ -1,51 +1,13 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This repository holds two InvestiQ projects. Work inside the folder for the project you are changing.
 
-## Expo has changed — do not trust your training data
+- `website/` — the public waitlist site served at https://investiq.study. Plain static HTML, CSS and JavaScript with no build step. It is live: treat every change as a production change.
+- `mobile/` — the Expo student app for iOS, Android and web. Read `mobile/AGENTS.md` before touching it.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## PM sync (required on every change, in either folder)
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
-
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
-
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- This app does **not** use Expo Router. Navigation is plain state: tabs in `App.tsx`, a push/pop stack via `NavCtx` in `src/nav.tsx` (`useNav().push({ name: 'deck', ... })`). Every stacked screen stays mounted.
-- Add a screen by adding its route to the `Route` union in `src/nav.tsx` and rendering it in `App.tsx`.
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## PM sync (required on every change)
-
-The product manager follows this project through two files:
+The product manager follows this project through `docs/`:
 
 - **Before starting any task:** read `docs/PM_DECISIONS.md` and act on items with `Status: New`. Set each to `Done` or `Question` with a one-line note.
-- **With every change you push:** add a dated entry at the top of the Log in `docs/PM_UPDATES.md`, in the same commit. Say what changed, which screens it affects, and any decision it raises. Keep "Current state" and "Open decisions" up to date.
+- **With every change you push:** add a dated entry at the top of the Log in `docs/PM_UPDATES.md`, in the same commit. Say what changed, which project and screens it affects, and any decision it raises.
 
-## Wallet rules
-
-Money flows are fixed product rules. Read `docs/WALLET.md` before touching top-ups, stakes, wins or withdrawals. In short: top-ups go to the Play wallet, every stake comes from the Play wallet, wins go to Available to withdraw, withdrawals come from Available to withdraw, and users can never stake from Available to withdraw.
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+Wallet rules for the app are in `docs/WALLET.md`.
