@@ -1,3 +1,16 @@
+const waitlist = document.querySelector(".waitlist");
+const waitlistEmail = waitlist.querySelector('input[type="email"]');
+const waitlistButton = waitlist.querySelector('button[type="submit"]');
+
+function updateWaitlistButton() {
+  waitlistButton.disabled = !waitlistEmail.validity.valid;
+}
+
+waitlistEmail.addEventListener("input", updateWaitlistButton);
+waitlistEmail.addEventListener("change", updateWaitlistButton);
+window.addEventListener("pageshow", updateWaitlistButton);
+updateWaitlistButton();
+
 const questions = [
   {
     prompt: "What is the main role of chlorophyll in photosynthesis?",

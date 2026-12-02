@@ -34,7 +34,8 @@ img { display: block; }
 .waitlist input::placeholder { color: #746c84; opacity: 1; }
 .waitlist input:focus-visible { outline-offset: -3px; }
 .waitlist button { flex: 0 0 142px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px 100px 100px 8px; background: var(--night); color: #fff; font-weight: 700; line-height: 26px; }
-.waitlist button:hover { background: var(--violet); }
+.waitlist button:enabled:hover { background: var(--violet); }
+.waitlist button:disabled { background: var(--lavender); color: #a39db2; }
 .launch-meta { display: flex; align-items: center; justify-content: center; gap: 17px; }
 .signup-note, .launch-status { margin: 0; font-size: .75rem; line-height: 18px; }
 .signup-note { color: var(--muted); }
