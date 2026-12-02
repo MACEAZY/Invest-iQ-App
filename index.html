@@ -4,244 +4,136 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7fc">
-  <meta name="description" content="InvestiQ turns your course materials into practice quizzes so you can study one topic at a time. Coming soon.">
-  <title>InvestiQ | Coming soon</title>
-  <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
-:root {
-  color-scheme: light;
-  --paper: #f8f7fc;
-  --ink: #211b35;
-  --muted: #635b75;
-  --violet: #5c35d5;
-  --soft: #eee8fc;
-  --gold: #ffd77a;
-  --line: #e7e2f0;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
-a { color: inherit; }
-button { font: inherit; }
-button:not(:disabled), a { cursor: pointer; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 3px solid #37218e; outline-offset: 4px; }
-.shell { width: min(1280px, calc(100% - 112px)); margin-inline: auto; }
-.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 96px; border-bottom: 1px solid var(--line); }
-.wordmark { display: inline-flex; align-items: center; font-size: 1.7rem; font-weight: 800; letter-spacing: -.07em; text-decoration: none; }
-.wordmark > span:last-child { color: var(--violet); }
-.brand-mark { width: 37px; height: 37px; margin-right: 10px; background: var(--violet); border-radius: 11px; display: inline-flex; position: relative; justify-content: center; align-items: flex-end; gap: 2px; padding-bottom: 9px; }
-.brand-mark i { width: 4px; border-radius: 5px; background: white; height: 8px; }
-.brand-mark i:nth-child(2) { height: 12px; }
-.brand-mark i:nth-child(3) { height: 16px; }
-.brand-mark b { position: absolute; right: 7px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-.status { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e1d8f9; padding: 8px 13px; border-radius: 999px; color: #4a29ae; background: #f1ebff; font-size: .875rem; font-weight: 700; }
-.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--violet); }
-.hero { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); align-items: center; gap: clamp(22px, 4.4vw, 70px); padding-block: 46px 41px; }
-.hero-copy { padding-block: 21px; }
-.eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 21px; font-size: .875rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; color: var(--violet); }
-.eyebrow span { width: 19px; height: 2px; background: currentColor; }
-h1 { margin: 0; font-size: clamp(3.35rem, 5.5vw, 5.8rem); font-weight: 800; line-height: .98; letter-spacing: -.085em; }
-h1 em { color: var(--violet); font-style: normal; }
-.lede { max-width: 405px; margin: 26px 0 27px; text-wrap: pretty; font-size: clamp(1.06rem, 1.48vw, 1.25rem); color: var(--muted); line-height: 1.58; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 22px; border-radius: 13px; background: var(--violet); box-shadow: 0 8px 18px #5c35d52e; color: white; font-weight: 700; text-decoration: none; transition: background .18s, transform .18s; }
-.button:hover { background: #4725b4; transform: translateY(-2px); }
-.showcase { min-height: 516px; position: relative; isolation: isolate; display: grid; place-items: center; border-radius: 30px; overflow: hidden; background: radial-gradient(ellipse at 66% 75%, #8553f1 0%, #5c35d5 44%, #392092 82%, #2a1670 100%); scroll-margin-top: 16px; }
-.gridlines { position: absolute; inset: 0; background-image: linear-gradient(#ded2ff25 1px, transparent 1px), linear-gradient(90deg, #ded2ff25 1px, transparent 1px); background-size: 36px 36px; opacity: .65; mask-image: linear-gradient(135deg, black, transparent 66%); z-index: -2; }
-.orbit { position: absolute; width: 110%; height: 54%; border: 1px solid #efe8ff66; border-radius: 50%; transform: rotate(-25deg); z-index: -1; pointer-events: none; }
-.orbit-two { transform: rotate(22deg); width: 95%; height: 62%; border-color: #efe8ff3f; }
-.showcase-caption { position: absolute; left: 22px; color: #f4edff; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
-.showcase-caption { top: 24px; display: flex; align-items: center; gap: 7px; }
-.showcase-caption span { height: 7px; width: 7px; background: var(--gold); border-radius: 50%; }
-.spark { position: absolute; color: var(--gold); line-height: 1; pointer-events: none; }
-.spark-top { right: 15%; top: 13%; font-size: 2.4rem; }
-.spark-bottom { left: 9%; bottom: 17%; font-size: 1.8rem; }
-.phone { position: relative; z-index: 3; width: min(253px, calc(100% - 26px)); margin-block: 32px; padding: 7px; background: #190e3e; border-radius: 33px; border: 1px solid #a58de9; box-shadow: 0 18px 42px #140a3870, 0 2px 3px #170a36; }
-.phone-screen { min-height: 422px; border-radius: 26px; background: #faf8ff; overflow: hidden; }
-.phone-top { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px 0; font-size: .69rem; font-weight: 800; }
-.island { width: 62px; height: 16px; border-radius: 999px; background: #190e3e; }
-.battery { width: 14px; height: 8px; border: 1px solid #211b35; border-radius: 2px; position: relative; }
-.battery::before { content: ""; position: absolute; inset: 1px; background: #211b35; border-radius: 1px; }
-.quiz { padding: 16px 13px 13px; }
-.quiz-top { display: flex; gap: 8px; align-items: center; }
-.quiz-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--violet); background: var(--soft); font-size: 1.18rem; }
-.quiz-top p { font-size: .875rem; margin: 0; line-height: 1.2; font-weight: 800; }
-.quiz-top div > span { color: var(--muted); font-size: .75rem; }
-.question-count { font-size: .75rem; color: #584590; font-weight: 700; margin-top: 14px; }
-.progress { display: flex; gap: 4px; margin-top: 5px; }
-.progress span { height: 4px; background: #e7ddfb; flex: 1; border-radius: 5px; }
-.progress span:first-child, .progress.is-complete span { background: var(--violet); }
-.quiz h2 { font-size: 1.02rem; line-height: 1.25; letter-spacing: -.029em; min-height: 2.5em; margin: 13px 0 10px; }
-.answers { display: grid; gap: 6px; }
-.answer { display: flex; align-items: center; text-align: left; gap: 7px; min-height: 37px; padding: 4px 6px; border-radius: 8px; border: 1px solid #e6dff2; background: #fff; color: #33264f; font-size: .78rem; font-weight: 700; }
-.answer span { display: grid; flex: 0 0 21px; place-items: center; height: 21px; border-radius: 5px; color: #4d3297; background: #f0ebfa; font-size: .69rem; }
-.answer:not(:disabled):hover { border-color: var(--violet); background: #f3edff; }
-.answer.correct { background: #e6f7ee; border-color: #87c8a6; color: #175c3c; }
-.answer.correct span { background: #c7ebd7; color: #175c3c; }
-.answer.incorrect { background: #feeeee; border-color: #e6a4a9; color: #842c32; }
-.answer.incorrect span { background: #fadddf; color: #842c32; }
-.quiz-result { min-height: 72px; margin-top: 9px; }
-.quiz-result p { margin: 0; color: #594d73; font-size: .75rem; line-height: 1.35; }
-.quiz-next { border: 0; padding: 0 9px; min-height: 29px; margin-top: 5px; border-radius: 6px; color: white; background: var(--violet); font-size: .75rem; font-weight: 700; }
-.note-tile { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 12px; background: #fff; color: #2d214d; box-shadow: 0 10px 28px #170d3d63; font-size: .82rem; font-weight: 800; line-height: 1.18; transform: rotate(-10deg); position: absolute; z-index: 2; right: calc(50% + 115px); top: 29%; pointer-events: none; white-space: nowrap; }
-.note-tile small { display: block; color: #625579; font-weight: 600; margin-top: 3px; }
-.paper-icon { width: 25px; height: 28px; background: #efe8ff; border-radius: 5px; display: grid; align-content: center; justify-items: center; gap: 3px; }
-.paper-icon i { width: 11px; height: 2px; background: #704acf; border-radius: 2px; }
-.check-tile { position: absolute; left: calc(50% + 115px); bottom: 19%; padding: 7px 10px; border-radius: 11px; transform: rotate(9deg); background: var(--gold); box-shadow: 0 10px 22px #25145e6e; color: #302044; font-size: .78rem; font-weight: 800; z-index: 2; white-space: nowrap; pointer-events: none; }
-.check-tile span { display: inline-grid; place-items: center; height: 20px; width: 20px; margin-right: 3px; border-radius: 50%; background: #fff1ce; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding-block: 25px 31px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.steps article { display: flex; align-items: flex-start; gap: 12px; }
-.step-icon { display: grid; place-items: center; flex: 0 0 39px; height: 39px; border-radius: 11px; background: #eee7fc; color: var(--violet); font-size: 1.2rem; font-weight: 800; }
-.icon-paper i { width: 12px; height: 15px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
-.icon-paper i::after { content: ""; position: absolute; width: 5px; height: 4px; inset: 3px auto auto 2px; border-block: 1px solid currentColor; }
-.icon-quiz { color: #865500; background: #fff0cb; }
-.steps h2 { font-size: 1rem; margin: 0 0 5px; font-weight: 800; letter-spacing: -.025em; }
-.steps p { font-size: 1rem; line-height: 1.45; color: var(--muted); max-width: 275px; margin: 0; }
-.footer { padding-block: 20px; color: var(--muted); font-size: .875rem; }
-@media (max-width: 1050px) {
-  .shell { width: calc(100% - 64px); }
-  .hero { gap: 25px; }
-}
-@media (max-width: 790px) {
-  .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 31px; }
-  .topbar { min-height: 74px; }
-  .hero-copy { padding-block: 6px 9px; }
-  h1 { font-size: clamp(3.2rem, 9.7vw, 5rem); }
-  .showcase { min-height: 497px; }
-  .steps { gap: 14px; }
-}
-@media (max-width: 540px) {
-  .shell { width: calc(100% - 36px); }
-  .hero { padding-block: 27px 24px; }
-  .showcase { min-height: 490px; border-radius: 22px; }
-  .showcase-caption { top: 13px; left: 13px; }
-  .note-tile, .check-tile { display: none; }
-  .spark-top { right: 8%; top: 9%; font-size: 1.5rem; }
-  .spark-bottom { left: 4%; bottom: 12%; }
-  .steps { grid-template-columns: 1fr; gap: 19px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .button { transition: none; }
-}
-  </style>
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Get early access to InvestiQ, the study app that turns your own course materials into practice questions.">
+  <title>InvestiQ | Get early access</title>
+  <link rel="icon" href="assets/investiq-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="preview.js" defer></script>
 </head>
 <body>
-  <header class="shell topbar">
-    <a class="wordmark" href="./" aria-label="InvestiQ home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span>Investi<span>Q</span></a>
-    <span class="status"><i aria-hidden="true"></i>Coming soon</span>
-  </header>
-  <main class="shell">
+  <main>
     <section class="hero" aria-labelledby="headline">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true"></span> Built for students</p>
-        <h1 id="headline">Your notes.<br><em>Your next quiz.</em></h1>
-        <p class="lede">Turn your course materials into practice questions with AI. See what you know and what to revisit before your next exam.</p>
-        <a class="button" href="#sample" id="try-quiz">Try a sample quiz</a>
+      <div class="intro">
+        <a class="brand" href="./">
+          <picture>
+            <source media="(max-width: 560px)" srcset="assets/wordmark-mobile.svg">
+            <img src="assets/wordmark.svg" alt="InvestiQ home">
+          </picture>
+        </a>
+        <div class="hero-copy">
+          <h1 id="headline">Get early access<span class="desktop-only">.</span></h1>
+          <p class="hero-tagline desktop-only">Reward for Academic Commitments</p>
+          <p class="hero-description">Turn your lecture notes, slides and PDFs into practice questions with InvestiQ. Answer questions correctly &amp; Get rewarded. Use daily free spins to unlock more rewards.</p>
+        </div>
+        <form class="waitlist" action="https://docs.google.com/forms/d/e/1FAIpQLSf7EImmgi5rP5t-w6aW-F-sEpy40TMYZ-pktg_0BOnbnQIqFA/viewform" method="get">
+          <input type="hidden" name="usp" value="pp_url">
+          <label class="sr-only" for="email">Your email address</label>
+          <input id="email" name="entry.807619098" type="email" autocomplete="email" placeholder="Your email address" required>
+          <button type="submit" aria-describedby="signup-provider">Join waitlist</button>
+          <span class="sr-only" id="signup-provider">Opens Google Forms to confirm your signup.</span>
+        </form>
+        <div class="launch-meta">
+          <p class="signup-note">We’ll email you when early access opens.</p>
+          <p class="launch-status"><img src="assets/status-dot.svg" alt=""> Coming soon</p>
+        </div>
       </div>
-      <div class="showcase" id="sample">
-        <div class="gridlines" aria-hidden="true"></div>
-        <div class="orbit orbit-one" aria-hidden="true"></div>
-        <div class="orbit orbit-two" aria-hidden="true"></div>
-        <div class="showcase-caption"><span aria-hidden="true"></span> STUDY MODE</div>
-        <div class="spark spark-top" aria-hidden="true">✦</div>
-        <div class="spark spark-bottom" aria-hidden="true">✧</div>
-        <div class="note-tile" aria-hidden="true"><span class="paper-icon"><i></i><i></i><i></i></span><span>Lecture notes<small>Course material</small></span></div>
-        <section class="phone" aria-labelledby="quiz-heading">
-          <div class="phone-screen">
-            <div class="phone-top"><span>9:41</span><span class="island" aria-hidden="true"></span><span class="battery" aria-hidden="true"></span></div>
-            <div class="quiz">
-              <div class="quiz-top"><span class="quiz-icon" aria-hidden="true">✦</span><div><p>Practice quiz</p><span id="quiz-heading">Biology · sample</span></div></div>
-              <div class="question-count" id="question-count">Question 1 of 2</div>
-              <div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
-              <h2 id="question">What is the main role of chlorophyll in photosynthesis?</h2>
-              <div class="answers" id="answers" role="group" aria-labelledby="question">
-                <button type="button" class="answer" data-answer="0"><span>A</span> Store glucose</button>
-                <button type="button" class="answer" data-answer="1"><span>B</span> Absorb light energy</button>
-                <button type="button" class="answer" data-answer="2"><span>C</span> Transport water</button>
+
+      <div class="preview">
+        <div class="preview-stage">
+          <picture class="preview-glow" aria-hidden="true">
+            <source media="(max-width: 560px)" srcset="assets/glow-mobile.svg">
+            <img src="assets/glow.svg" alt="">
+          </picture>
+          <div class="preview-device" role="img" aria-label="InvestiQ preview showing Upload your notes, course selection and a selected lecture PDF">
+            <div class="device-screen">
+              <div class="device-status" aria-hidden="true">
+                <strong>9:41</strong><span class="device-island"></span>
+                <img src="assets/phone-signal.svg" width="79" height="13" alt="">
               </div>
-              <div class="quiz-result">
-                <p id="feedback" role="status">Choose an answer to see how you did.</p>
-                <button type="button" class="quiz-next" id="quiz-next" hidden>Next question</button>
+              <div class="app-content">
+                <span class="app-back" aria-hidden="true"><img src="assets/study-back.svg" width="20" height="20" alt=""></span>
+                <p class="app-heading">Upload your notes</p>
+                <p class="app-intro">AI finds the topics and writes practice questions.</p>
+                <p class="app-label">Course</p>
+                <div class="course-pills"><span>ECO 101</span><span>MTH 101</span><span>ACC 101</span><span>ECO 103</span></div>
+                <p class="app-label">What are you uploading?</p>
+                <div class="app-option selected">
+                  <span class="app-icon"><img src="assets/lecture-pdf.svg" width="22" height="22" alt=""></span>
+                  <span><strong>Lecture PDF</strong><small>Up to 40 pages</small></span><img class="app-radio" src="assets/selected-radio.svg" alt="">
+                </div>
+                <div class="app-option">
+                  <span class="app-icon"><img src="assets/slides.svg" width="22" height="22" alt=""></span>
+                  <span><strong>Slides</strong><small>PowerPoint or Keynote export</small></span><img class="app-radio" src="assets/empty-radio.svg" alt="">
+                </div>
+                <div class="app-option">
+                  <span class="app-icon"><img src="assets/notes-camera.svg" width="22" height="22" alt=""></span>
+                  <span><strong>Photos of notes</strong><small>Snap handwritten or printed pages</small></span><img class="app-radio" src="assets/empty-radio.svg" alt="">
+                </div>
+                <p class="app-plan"><img src="assets/study-sparkle.svg" alt=""> 1 free upload left · Pro unlocks unlimited</p>
               </div>
             </div>
           </div>
-        </section>
-        <div class="check-tile" aria-hidden="true"><span>✓</span> Active recall</div>
+          <div class="device-fade" aria-hidden="true"></div>
+          <div class="preview-card preview-label" aria-hidden="true">
+            <span class="preview-icon"><img src="assets/callout-camera.svg" alt=""></span>
+            <span><strong>Lecture notes</strong><small>PDFs, slides and photos</small></span>
+          </div>
+          <button class="preview-card preview-action" id="try-quiz" type="button" aria-haspopup="dialog" aria-label="AI practice: Try a sample quiz">
+            <span class="preview-icon"><img src="assets/callout-sparkle.svg" alt=""></span>
+            <span>AI practice</span>
+          </button>
+        </div>
       </div>
     </section>
-    <section class="steps" aria-label="How InvestiQ works">
-      <article><span class="step-icon icon-paper" aria-hidden="true"><i></i></span><div><h2>Bring your notes</h2><p>Start with your lecture slides, PDFs or photos of handwritten notes.</p></div></article>
-      <article><span class="step-icon icon-quiz" aria-hidden="true">✦</span><div><h2>Make it a quiz</h2><p>AI builds practice questions from the material you’re already studying.</p></div></article>
-      <article><span class="step-icon icon-review" aria-hidden="true">✓</span><div><h2>Know what to review</h2><p>Use answer feedback to decide which topics need another look.</p></div></article>
+
+    <section class="faq" aria-labelledby="faq-heading">
+      <header>
+        <h2 id="faq-heading">Frequently asked questions</h2>
+        <p>What to expect from InvestiQ and how early access works.</p>
+      </header>
+      <div class="faq-list">
+        <details open>
+          <summary>What is InvestiQ?<span aria-hidden="true"></span></summary>
+          <p>InvestiQ is a study app that uses AI to turn your own course materials into practice questions. Get feedback on your answers and see what to review before your next exam.</p>
+        </details>
+        <details>
+          <summary>What can I upload?<span aria-hidden="true"></span></summary>
+          <p>Start with lecture PDFs, presentation slides or photos of handwritten and printed notes.</p>
+        </details>
+        <details>
+          <summary>Who is InvestiQ for?<span aria-hidden="true"></span></summary>
+          <p>InvestiQ is built for students who want to practise with the material they already study in class.</p>
+        </details>
+        <details>
+          <summary>When can I try it?<span aria-hidden="true"></span></summary>
+          <p>Join the waitlist and we’ll email you when early access is ready.</p>
+        </details>
+        <details>
+          <summary>Is it free to join the waitlist?<span aria-hidden="true"></span></summary>
+          <p>Yes. You can sign up for early access with your email address.</p>
+        </details>
+      </div>
     </section>
   </main>
-  <footer class="shell footer">© InvestiQ</footer>
-<script>
-const questions = [
-  {
-    prompt: "What is the main role of chlorophyll in photosynthesis?",
-    answers: ["Store glucose", "Absorb light energy", "Transport water"],
-    correct: 1,
-    explanation: "Chlorophyll absorbs the light energy plants use to make sugars.",
-  },
-  {
-    prompt: "Which gas do plants take in for photosynthesis?",
-    answers: ["Oxygen", "Nitrogen", "Carbon dioxide"],
-    correct: 2,
-    explanation: "Plants use carbon dioxide and water to make sugars.",
-  },
-];
 
-const question = document.querySelector("#question");
-const count = document.querySelector("#question-count");
-const progress = document.querySelector("#progress");
-const feedback = document.querySelector("#feedback");
-const next = document.querySelector("#quiz-next");
-const buttons = [...document.querySelectorAll(".answer")];
-let active = 0;
+  <footer><span>© InvestiQ</span></footer>
 
-function showQuestion() {
-  const current = questions[active];
-  question.textContent = current.prompt;
-  count.textContent = `Question ${active + 1} of ${questions.length}`;
-  progress.classList.toggle("is-complete", active === questions.length - 1);
-  buttons.forEach((button, index) => {
-    button.lastChild.textContent = ` ${current.answers[index]}`;
-    button.disabled = false;
-    button.classList.remove("correct", "incorrect");
-  });
-  feedback.textContent = "Choose an answer to see how you did.";
-  next.hidden = true;
-  buttons[0].focus({ preventScroll: true });
-}
-
-buttons.forEach((button, index) => {
-  button.addEventListener("click", () => {
-    const current = questions[active];
-    const correct = index === current.correct;
-    buttons[current.correct].classList.add("correct");
-    if (!correct) button.classList.add("incorrect");
-    feedback.textContent = `${correct ? "Correct!" : "Good try."} ${current.explanation}`;
-    next.textContent = active === questions.length - 1 ? "Try again" : "Next question";
-    next.hidden = false;
-    next.focus({ preventScroll: true });
-    buttons.forEach((answer) => { answer.disabled = true; });
-  });
-});
-
-next.addEventListener("click", () => {
-  active = (active + 1) % questions.length;
-  showQuestion();
-});
-
-document.querySelector("#try-quiz").addEventListener("click", () => {
-  const firstAvailable = buttons.find((button) => !button.disabled) ?? next;
-  firstAvailable.focus({ preventScroll: true });
-});
-</script>
+  <dialog class="quiz" id="sample" aria-labelledby="quiz-title">
+    <header class="quiz-top">
+      <div><h2 id="quiz-title">Practice quiz</h2><p>Biology · sample</p></div>
+      <form method="dialog"><button class="quiz-close" aria-label="Close sample quiz" autofocus>×</button></form>
+    </header>
+    <p id="question-count">Question 1 of 2</p>
+    <div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
+    <h3 id="question">What is the main role of chlorophyll in photosynthesis?</h3>
+    <div class="answers" role="group" aria-labelledby="question">
+      <button type="button" class="answer"><span>A</span> Store glucose</button>
+      <button type="button" class="answer"><span>B</span> Absorb light energy</button>
+      <button type="button" class="answer"><span>C</span> Transport water</button>
+    </div>
+    <p id="feedback" role="status">Choose an answer to see how you did.</p>
+    <button type="button" class="quiz-next" id="quiz-next" hidden>Next question</button>
+  </dialog>
 </body>
 </html>
