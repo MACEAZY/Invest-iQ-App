@@ -13,6 +13,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 - **Stage:** a clickable front-end prototype (Expo / React Native, tested on iPhone via Expo Go). The Figma design and the app are in sync.
 - **Not real yet:** there is no backend. AI note reading, OTP, payments, top-ups, withdrawals and the leaderboard are simulated, and data lives on the phone.
+- **Domain:** investiq.study
 - **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
 - **Money:** two balances, the Play wallet and Available to withdraw. The rules are in [`WALLET.md`](WALLET.md).
 - **Pricing:**
@@ -36,6 +37,10 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-02 13:19 · Domain acquired: investiq.study
+- No code change yet. Israel's secured the domain https://investiq.study/ for the project.
+- Not wired into anything yet — app.json has no associated domains, universal links, or web config pointing at it. Worth deciding what the domain is for first (marketing site, app download/deep-link page, or both) before building against it.
 
 ### 2026-12-02 12:50 · Figma file: cleaned up into per-flow sections
 - No app/code change — this is a Figma-organization pass, done at Israel's request to match how the KD-Ride reference file sections its screens (one named section per flow, screens laid out left-to-right inside it).
