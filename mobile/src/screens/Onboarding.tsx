@@ -217,9 +217,8 @@ export default function Onboarding({ onCreate, startLogin }: { onCreate: () => v
                   <Animated.View style={{ position: 'absolute', left: 24, right: 24, bottom: homeInset + 38 + 132 + 32, gap: 12, opacity: op, transform: [{ translateY: ty }] }}>
                     <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }} accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
                       {SLIDES.map((_, d) => {
-                        const wd = x.interpolate({ inputRange: [(d - 1) * w, d * w, (d + 1) * w], outputRange: [8, 30, 8], extrapolate: 'clamp' });
-                        const bg = x.interpolate({ inputRange: [(d - 1) * w, d * w, (d + 1) * w], outputRange: ['rgba(255,255,255,0.25)', C.gold, 'rgba(255,255,255,0.25)'], extrapolate: 'clamp' });
-                        return <Animated.View key={d} style={{ height: 8, borderRadius: 4, width: wd, backgroundColor: bg }} />;
+                        const on = d === page;
+                        return <View key={d} style={{ height: 8, borderRadius: 4, width: on ? 30 : 8, backgroundColor: on ? C.gold : 'rgba(255,255,255,0.25)' }} />;
                       })}
                     </View>
                     <View style={{ gap: 8 }}>
