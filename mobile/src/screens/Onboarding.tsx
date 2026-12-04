@@ -42,11 +42,11 @@ function useFloat(delay: number, amp = 5) {
   return v.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] });
 }
 
-function Float({ children, delay, style, x, w, i, depth = 0.6, rotate }: { children: React.ReactNode; delay: number; style: object; x: Animated.Value; w: number; i: number; depth?: number; rotate?: string }) {
+function Float({ children, delay, style, x, w, i, depth = 0.6, rotate, ox = 0, oy = 0 }: { children: React.ReactNode; delay: number; style: object; x: Animated.Value; w: number; i: number; depth?: number; rotate?: string; ox?: number; oy?: number }) {
   const y = useFloat(delay);
   const tx = x.interpolate({ inputRange: [(i - 1) * w, i * w, (i + 1) * w], outputRange: [w * depth, 0, -w * depth] });
   const op = x.interpolate({ inputRange: [(i - 0.6) * w, i * w, (i + 0.6) * w], outputRange: [0, 1, 0], extrapolate: 'clamp' });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', opacity: op, transform: [{ translateX: tx }, { translateY: y }, ...(rotate ? [{ rotate }] : [])] }, style]}>{children}</Animated.View>;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', opacity: op, transform: [{ translateX: ox }, { translateY: oy }, { translateX: tx }, { translateY: y }, ...(rotate ? [{ rotate }] : [])] }, style]}>{children}</Animated.View>;
 }
 
 const Glass = ({ children, style }: { children: React.ReactNode; style?: object }) => <View style={[s.glass, style]}>{children}</View>;
@@ -91,10 +91,16 @@ function Backdrop({ i, w }: { i: number; w: number }) {
 }
 
 // ---- Floating UI that tells each slide's story
-function Overlays({ i, x, w }: { i: number; x: Animated.Value; w: number }) {
+// Cards are placed from the 412x917 design frame. Copy is bottom-anchored, so shift the
+// cards by the same amount the screen is shorter/taller, and centre them across width.
+const DESIGN_W = 412;
+const DESIGN_H = 917;
+function Overlays({ i, x, w, h }: { i: number; x: Animated.Value; w: number; h: number }) {
+  const oy = Math.max(-150, Math.min(40, h - DESIGN_H));
+  const ox = Math.max(-20, Math.min(40, (w - DESIGN_W) / 2));
   if (i === 0)
     return (
-      <Float i={0} x={x} w={w} delay={500} depth={0.5} style={{ top: 374, left: 120 }}>
+      <Float ox={ox} oy={oy} i={0} x={x} w={w} delay={500} depth={0.5} style={{ top: 374, left: 120 }}>
         <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 18, paddingVertical: 12 }}>
           <View style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={46} height={46} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
@@ -112,7 +118,7 @@ function Overlays({ i, x, w }: { i: number; x: Animated.Value; w: number }) {
     );
   if (i === 1)
     return (
-      <Float i={1} x={x} w={w} delay={0} depth={0.5} style={{ top: 282, left: 29.5 }}>
+      <Float ox={ox} oy={oy} i={1} x={x} w={w} delay={0} depth={0.5} style={{ top: 282, left: 29.5 }}>
         <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingRight: 18, paddingVertical: 12 }}>
           <View style={[s.tile, { backgroundColor: C.success }]}><Icon n="bank" c={C.white} s={20} /></View>
           <View>
@@ -127,7 +133,7 @@ function Overlays({ i, x, w }: { i: number; x: Animated.Value; w: number }) {
     );
   return (
     <>
-      <Float i={2} x={x} w={w} delay={0} depth={0.6} rotate="-7.5deg" style={{ top: 272.4, left: 47.7, width: 196 }}>
+      <Float ox={ox} oy={oy} i={2} x={x} w={w} delay={0} depth={0.6} rotate="-7.5deg" style={{ top: 272.4, left: 47.7, width: 196 }}>
         <View style={s.qcard}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4.027 }}>
             <T v="caption" c={C.white} style={{ fontFamily: F.s, fontSize: 8.053, lineHeight: 12.08 }}>Who studied conditioning in dogs?</T>
@@ -145,7 +151,7 @@ function Overlays({ i, x, w }: { i: number; x: Animated.Value; w: number }) {
           </View>
         </View>
       </Float>
-      <Float i={2} x={x} w={w} delay={700} depth={0.9} rotate="-8.39deg" style={{ top: 405.5, left: 205.3 }}>
+      <Float ox={ox} oy={oy} i={2} x={x} w={w} delay={700} depth={0.9} rotate="-8.39deg" style={{ top: 405.5, left: 205.3 }}>
         <Glass style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 16, paddingVertical: 10 }}>
           <View>
             <Image source={AVATARS[0]} style={{ width: 38, height: 38, borderRadius: 19 }} />
@@ -213,7 +219,7 @@ export default function Onboarding({ onCreate, startLogin }: { onCreate: () => v
               const op = x.interpolate({ inputRange: [(i - 0.5) * w, i * w, (i + 0.5) * w], outputRange: [0, 1, 0], extrapolate: 'clamp' });
               return (
                 <View key={i} style={{ width: w, height: box.h }}>
-                  <Overlays i={i} x={x} w={w} />
+                  <Overlays i={i} x={x} w={w} h={box.h} />
                   <Animated.View style={{ position: 'absolute', left: 24, right: 24, bottom: homeInset + 38 + 132 + 32, gap: 12, opacity: op, transform: [{ translateY: ty }] }}>
                     <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }} accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
                       {SLIDES.map((_, d) => {
