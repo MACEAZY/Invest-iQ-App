@@ -237,6 +237,33 @@ export function Input({ title, hint, error, disabled, left, right, onRight, phon
     </View>
   );
 }
+// Pill phone field used on the login card (Figma "Input" component set, node 132:4792):
+// grouped-fill pill, white country chip (flag + +234 + chevron), then the number.
+export function PhoneField({ value, onChangeText, placeholder = 'Phone Number', onSubmitEditing, ...rest }: TextInputProps) {
+  const [focus, setFocus] = useState(false);
+  const own = useRef<any>(null);
+  const reveal = useContext(RevealCtx);
+  return (
+    <View style={[pS.pill, { borderColor: focus ? C.primary : 'transparent' }]}>
+      <View style={pS.country} accessible accessibilityLabel="Country code plus 234, Nigeria">
+        <View style={pS.flag}>
+          <View style={{ flex: 1, backgroundColor: '#008751' }} /><View style={{ flex: 1, backgroundColor: '#fff' }} /><View style={{ flex: 1, backgroundColor: '#008751' }} />
+        </View>
+        <T v="bodyStrong" c={C.ink2} style={{ lineHeight: 26 }}>+234</T>
+        <Icon n="chevDown" c={C.ink2} s={16} />
+      </View>
+      <TextInput ref={own} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.ink3} onSubmitEditing={onSubmitEditing}
+        onFocus={() => { setFocus(true); reveal?.(own.current); }} onBlur={() => setFocus(false)}
+        style={[pS.text, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]} {...rest} />
+    </View>
+  );
+}
+const pS = StyleSheet.create({
+  pill: { height: 52, borderRadius: 100, backgroundColor: C.fill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 3, paddingRight: 14 },
+  country: { height: 44, borderRadius: 1000, backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
+  flag: { width: 20, height: 20, borderRadius: 10, overflow: 'hidden', flexDirection: 'row', borderWidth: 1, borderColor: C.line },
+  text: { flex: 1, height: '100%', ...TY.body, lineHeight: 26, color: C.ink },
+});
 const inS = StyleSheet.create({
   box: { borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
   text: { flex: 1, height: '100%', ...TY.body, color: C.ink },

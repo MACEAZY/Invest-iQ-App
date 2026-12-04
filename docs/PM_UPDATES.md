@@ -39,6 +39,16 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-04 01:05 · App updated to the new Figma "New User" section: onboarding, splash, login as a modal
+
+- **Login is now a modal.** It opens over the onboarding screen (card with "Study. Answer Questions. Get Rewarded.", a pill phone field with a +234 country chip, a password field, Continue, "New here? Create an account", and the terms line). Continue stays pale until a 10-digit phone and a password are entered. The old full-screen login was removed.
+- **Returning users** (already onboarded, logged out) land on onboarding with the login modal already open. "Create an account" closes it and goes to sign-up.
+- **Onboarding** rebuilt to match Figma: new photos and copy for all 3 slides (new Slide 3 photo), progress bar above the headline, gold Next / Create Account button, a "Not New? Login Here" button under it, Skip on slides 1 and 2, and the new floating cards (Accuracy, Study Reward payout, quiz question and leader chip).
+- **Splash** now uses the lavender background with the faint brain pattern.
+- **New phone field** (`PhoneField`) is used by the login modal. Sign-up still uses the old phone input because its Figma component did not change.
+- **Screens affected:** Splash, Onboarding, Login (modal), the app entry flow. No wallet or money logic touched.
+- **Decisions raised:** the Figma password field has no show/hide eye, so it was left out. Should it come back? Slide 1's text block sits 8px left of slides 2 and 3 in Figma; the app aligns all three at 24.
+
 ### 2026-12-02 16:10 · Website split into its own repo; app repo keeps mobile/ (branch only)
 
 - The waitlist site now lives in `MACEAZY/investiq-Website` (PR #1 merged: release rule and preview flow). The `website/` copy was removed from the app branch.
