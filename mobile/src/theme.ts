@@ -19,6 +19,8 @@ export const C = {
   danger: '#E5484D',
   dangerSoft: '#FDECEC',
   white: '#FFFFFF',
+  fill: '#F2F2F7', // Backgrounds (grouped)/tertiary — the pill phone field
+  lav: '#CFC7F5', // body copy on night backgrounds (onboarding)
 };
 
 export const F = {

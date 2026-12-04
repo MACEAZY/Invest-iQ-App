@@ -8,7 +8,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavCtx, Route } from './src/nav';
 import Board from './src/screens/Board';
 import History from './src/screens/History';
-import Login from './src/screens/Login';
 import Onboarding from './src/screens/Onboarding';
 import Play from './src/screens/Play';
 import Profile from './src/screens/Profile';
@@ -55,15 +54,12 @@ function Root() {
   }), []);
 
   if (!ready || splash) return <><StatusBar style="dark" /><Splash onDone={endSplash} /></>;
-  if (!s.onboarded) {
-    const leave = (to: 'login' | 'signup') => { setAuth(to); set((p) => ({ ...p, onboarded: true })); };
-    return <><StatusBar style="light" /><Onboarding onCreate={() => leave('signup')} onLogin={() => leave('login')} /></>;
+  // Onboarding doubles as the logged-out landing: the login card is a modal over it.
+  const toSignup = () => { setAuth('signup'); set((p) => ({ ...p, onboarded: true })); };
+  if (!s.onboarded || (!s.authed && auth === 'login')) {
+    return <><StatusBar style="light" /><Onboarding onCreate={toSignup} startLogin={!!s.onboarded} /></>;
   }
-  if (!s.authed) {
-    return auth === 'signup'
-      ? <SignUp onExit={() => setAuth('login')} />
-      : <><StatusBar style="light" /><Login onSignUp={() => setAuth('signup')} /></>;
-  }
+  if (!s.authed) return <SignUp onExit={() => setAuth('login')} />;
   if (!s.acad) return <SignUp mode="study" onExit={() => {}} />;
 
   const top = stack[stack.length - 1];
