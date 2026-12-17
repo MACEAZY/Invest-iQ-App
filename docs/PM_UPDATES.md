@@ -42,6 +42,13 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-17 16:45 · Two branches: live and test; test accounts cleared
+
+- **Workflow:** each repo (app and website) now has only `main` (live) and `test` (test site). Changes go straight to `test`; when Israel says "merge", a pull request from `test` to `main` is opened for him to merge.
+- **Links:** live app https://investiq-app-xi.vercel.app, test app https://investiq-app-test.vercel.app, live site https://investiq.study, test site https://test.investiq.study.
+- **Backend:** all test accounts and their test money were deleted. The database starts empty, and the 30 trivia questions are kept.
+- **Decision raised:** live and test share one database. A separate test database (Supabase branching, paid) is worth it before real users.
+
 ### 2026-12-17 · Backend live on Supabase; the app now uses it
 
 - **New backend:** Supabase project for Investiq. Database tables, money functions and a sign-up function are in `supabase/`, and the details are in [`BACKEND.md`](BACKEND.md).
