@@ -54,6 +54,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 - **Leaderboard and Profile ranks:** real players only. The sample players and made-up numbers (#212, 18,400 players, "▲ 3 places") are gone. With few testers the board will look empty.
 - **Study:** bonus spins and the study streak are granted by the server, capped at 3 bonus spins a day. Notes, decks and practice questions are still the samples on the phone.
 - **Removed:** the sample money, history and sample notifications that new installs used to start with. Testers start at ₦0.
+- **Tested:** in SQL as a signed-in user, then live from the preview in a browser. The browser test caught a permissions bug that blocked sign-up, and it's fixed.
 - **Also:** carried over the responsive onboarding-card fix that missed the last merge, and added an ESLint config so `npm run lint` works.
 - **Screens affected:** Login, Sign-up, Play (spin and Genius), Play Wallet/History, Leaderboard, Profile, Practice results, Revision check-in, top-up and withdraw sheets.
 - **Decisions raised:** the payment and SMS providers, and the study bonus cap (both under Open decisions).
