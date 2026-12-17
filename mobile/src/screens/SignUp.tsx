@@ -21,7 +21,7 @@ const SUB = '#727272';
 const short = (u: string) => u.replace(/\s*\(.*\)$/, '');
 
 // ---------- shared pieces
-function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
+export function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
     <View style={s.appBar}>
       <View style={s.barSide}>
@@ -37,7 +37,7 @@ function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
   );
 }
 
-function Heading({ title, sub }: { title: string; sub: string }) {
+export function Heading({ title, sub }: { title: string; sub: string }) {
   return (
     <View style={{ gap: 6 }}>
       <T v="display">{title}</T>

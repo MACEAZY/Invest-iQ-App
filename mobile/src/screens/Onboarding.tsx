@@ -8,6 +8,7 @@ import { haptic } from '../sound';
 import { C, F, naira } from '../theme';
 import { Logo } from '../brand';
 import { Icon, T } from '../ui';
+import ForgotPassword from './ForgotPassword';
 import LoginModal from './Login';
 
 // Figma "New User" section (125:6233): three onboarding slides. Pixel values below are the
@@ -174,6 +175,7 @@ export default function Onboarding({ onCreate, startLogin }: { onCreate: () => v
   const scroller = useRef<any>(null);
   const [page, setPage] = useState(0);
   const [loginOpen, setLoginOpen] = useState(!!startLogin);
+  const [forgot, setForgot] = useState<string | null>(null); // phone typed so far, while Forget Password is open
   const { w } = box;
   const last = page === SLIDES.length - 1;
   const homeInset = Math.max(insets.bottom, 34);
@@ -261,7 +263,8 @@ export default function Onboarding({ onCreate, startLogin }: { onCreate: () => v
             </Pressable>
           </View>
 
-          <LoginModal visible={loginOpen} onClose={() => setLoginOpen(false)} onSignUp={onCreate} />
+          <LoginModal visible={loginOpen} onClose={() => setLoginOpen(false)} onSignUp={onCreate} onForgot={(ph) => setForgot(ph)} />
+          {forgot !== null && <ForgotPassword initialPhone={forgot} onClose={() => setForgot(null)} />}
         </>
       )}
     </View>
