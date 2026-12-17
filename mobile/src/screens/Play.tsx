@@ -4,8 +4,9 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgLG, Path, Stop } from 'react-native-svg';
 import Dial, { DialHandle } from '../Dial';
-import {CATS, questionFor, RULES} from '../data';
-import { Categories, Notifications, QuestionSheet, Result, Rule, tap, useMoney } from '../sheets';
+import { CATS, RULES } from '../data';
+import { api, ApiError, friendly, GeniusAnswer, SpinAnswer } from '../api';
+import { Categories, Notifications, QuestionSheet, Result, Rule, ShownQ, tap, useMoney } from '../sheets';
 import { dialTick, haptic, play as playSfx } from '../sound';
 import { useStore } from '../store';
 import { useNav } from '../nav';
@@ -15,7 +16,7 @@ import { C, F, naira } from '../theme';
 import { Avatar, Btn, Card, Emoji, Gap, GoldFace, Icon, Medal, Pips, T, useSheet, useToast } from '../ui';
 
 export default function Play({ onProfile }: { onProfile: () => void }) {
-  const { s, set, addHist } = useStore();
+  const { s, set, sync } = useStore();
   const sheet = useSheet();
   const toast = useToast();
   const money = useMoney();
@@ -23,15 +24,13 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
   const dial = useRef<DialHandle | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [geo, setGeo] = useState({ cy: 300, px: 190 });
-  const [unread, setUnread] = useState(true);
+  const [unread, setUnread] = useState(false);
   const G = s.G;
   const freeLeft = Math.max(0, RULES.freeSpins - s.day.spins) + s.bonusSpins;
   const stake = geniusStake(s);
   const nav = useNav();
   const capped = s.day.earned >= RULES.dailyCap;
   const locked = !G && capped;
-  const paidRef = useRef(false); // was the current spin a paid (₦50) one?
-  const bonusRef = useRef(false); // was it a study-reward spin?
 
   // ---- latest-state refs so async callbacks never act on stale values
   const sRef = useRef(s);
@@ -44,75 +43,103 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
     Animated.timing(hide, { toValue: to, duration: ms, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   const onDrag = (dy: number) => { if (!spinningRef.current) hide.setValue(Math.min(1, Math.max(0, dy / 90))); };
   const onDragCancel = () => showControl(0, 220);
-  async function spin() {
-    const st = sRef.current;
-    if (spinningRef.current || sheet.isOpen()) return showControl(0, 220);
-    if (!st.G) {
-      if (st.day.earned >= RULES.dailyCap) {
-        showControl(0, 220);
-        return limitSheet();
-      }
-      const free = st.day.spins < RULES.freeSpins;
-      const bonus = !free && st.bonusSpins > 0; // free spin earned by studying
-      if (!free && !bonus && st.deposit < RULES.spinCost) {
-        showControl(0, 220);
-        return paySheet();
-      }
-      paidRef.current = !free && !bonus;
-      bonusRef.current = bonus;
-      set((p) => ({ ...p, deposit: free || bonus ? p.deposit : p.deposit - RULES.spinCost, bonusSpins: bonus ? p.bonusSpins - 1 : p.bonusSpins, day: { ...p.day, spins: p.day.spins + 1 } }));
-    }
-    const target = Math.floor(Math.random() * 30);
-    spinningRef.current = true;
-    setSpinning(true);
+
+  const stop = () => { spinningRef.current = false; setSpinning(false); showControl(0, 220); };
+  const failed = (e: unknown) => {
+    stop();
+    const code = e instanceof ApiError ? e.code : '';
+    if (code === 'daily_cap') return sync().then(limitSheet, limitSheet);
+    if (code === 'insufficient_funds') return paySheet();
+    if (code === 'genius_in_progress' || code === 'round_over' || code === 'round_not_found') { sync().catch(() => {}); return toast('Picking up where you left off'); }
+    toast(friendly(e));
+  };
+
+  /** Turn the dial to the server's number, then show the question. */
+  async function land(num: number) {
     showControl(1, 220);
     haptic.tap();
-    await dial.current?.spinTo(target, 3400);
+    await dial.current?.spinTo(num, 3400);
     spinningRef.current = false;
     setSpinning(false);
     showControl(0, 420);
     haptic.heavy();
-    ask(target);
   }
 
-  function ask(num: number) {
+  async function spin() {
     const st = sRef.current;
-    const q = questionFor(num, st.G ? 0 : st.cat);
+    if (spinningRef.current || sheet.isOpen()) return showControl(0, 220);
+    if (!st.G) {
+      // Quick checks for a better message; the server makes the real decision.
+      if (st.day.earned >= RULES.dailyCap) { showControl(0, 220); return limitSheet(); }
+      const free = st.day.spins < RULES.freeSpins || st.bonusSpins > 0;
+      if (!free && st.deposit < RULES.spinCost) { showControl(0, 220); return paySheet(); }
+    }
+    spinningRef.current = true;
+    setSpinning(true);
+    try {
+      if (st.G) {
+        const q = await api.geniusQuestion(st.G.id);
+        if (q.ended) { stop(); return endGenius(q.status, q.results, Number(q.stake)); }
+        set((p) => ({ ...p, G: p.G && { ...p.G, res: q.results } }));
+        await land(q.number!);
+        askGenius(q.number!, { q: q.prompt!, o: q.options!, cat: 'Genius' }, q.step ?? q.results.length + 1);
+      } else {
+        const r = await api.startSpin(st.cat);
+        set((p) => ({
+          ...p,
+          deposit: Number(r.play_balance),
+          day: r.kind === 'free' ? { ...p.day, spins: p.day.spins + 1 } : p.day,
+          bonusSpins: r.kind === 'bonus' ? Math.max(0, p.bonusSpins - 1) : p.bonusSpins,
+        }));
+        await land(r.number);
+        askSpin(r.spin_id, r.number, { q: r.prompt, o: r.options, cat: r.cat }, r.kind);
+      }
+    } catch (e) {
+      failed(e);
+    }
+  }
+
+  function askSpin(id: string, num: number, q: ShownQ, kind: 'free' | 'bonus' | 'paid') {
+    let res: SpinAnswer | null = null;
     sheet.open(
-      <QuestionSheet num={num} q={q} genius={!!st.G} step={(st.G?.res.length ?? 0) + 1} onDone={(ok) => answered(ok, num, q.o[q.a])} />,
+      <QuestionSheet num={num} q={q}
+        onAnswer={async (choice) => {
+          res = await api.answerSpin(id, choice);
+          return res;
+        }}
+        onDone={() => (res ? spinAnswered(res, kind) : lostConnection())} />,
       { locked: true },
     );
   }
 
-  function answered(ok: boolean, num: number, answer: string) {
+  function lostConnection() {
+    sync().catch(() => {});
+    sheet.open(
+      <Result medal={<Medal kind="neutral" icon="clock" />} title="We lost the connection" sub="If the answer didn't reach us in time it counts as missed. Check your internet and spin again.">
+        <Gap h={18} />
+        <Btn label="Back to dial" onPress={sheet.close} />
+      </Result>,
+    );
+  }
+
+  function spinAnswered(r: SpinAnswer, kind: 'free' | 'bonus' | 'paid') {
+    const ok = r.correct;
+    const paid = kind === 'paid';
+    const earned = Number(r.earned_today);
+    set((p) => ({ ...p, winnings: Number(r.available_balance), deposit: Number(r.play_balance), day: { ...p.day, earned, res: r.results_today } }));
+    sync().catch(() => {});
     const st = sRef.current;
-    set((p) => {
-      const L = { ...p.life, answered: p.life.answered + 1, correct: p.life.correct + (ok ? 1 : 0), streak: ok ? p.life.streak + 1 : 0 };
-      L.best = Math.max(L.best, L.streak);
-      return { ...p, life: L };
-    });
-    if (st.G) return geniusAnswered(ok, answer);
-    const paid = paidRef.current;
-    const q = `Q${String(num + 1).padStart(2, '0')}`;
-    const res = [...st.day.res, ok ? 1 : 0] as (0 | 1)[];
-    if (ok) {
-      set((p) => ({ ...p, winnings: p.winnings + RULES.perWin, day: { ...p.day, earned: p.day.earned + RULES.perWin, res }, life: { ...p.life, earned: p.life.earned + RULES.perWin } }));
-      addHist({ t: 'win', ti: `Spin win · ${q}`, sub: paid ? `Paid spin · ${naira(RULES.spinCost)}` : bonusRef.current ? 'Study reward spin' : 'Free spin', a: RULES.perWin });
-    } else {
-      set((p) => ({ ...p, day: { ...p.day, res } }));
-      if (paid) addHist({ t: 'loss', ti: `Spin lost · ${q}`, sub: 'Wrong answer · spin fee', a: -RULES.spinCost });
-    }
-    const earned = st.day.earned + (ok ? RULES.perWin : 0);
     const freeNow = Math.max(0, RULES.freeSpins - st.day.spins) + st.bonusSpins;
     const capHit = earned >= RULES.dailyCap;
+    const won = Number(r.win);
     sheet.open(
       <Result medal={<Emoji e={ok ? '🫡' : '🤭'} />}
-        title={ok ? `Correct! You earned ${naira(RULES.perWin)}` : paid ? `Not quite — ${naira(RULES.spinCost)} lost` : 'Not quite'}
-        sub={ok ? 'Added to your reward balance — withdraw any time today.' : `The answer was ${answer}.${paid ? '' : ' No charge — that was a free spin.'}`}>
+        title={ok ? (won > 0 ? `Correct! You earned ${naira(won)}` : 'Correct! Daily limit reached') : paid ? `Not quite — ${naira(RULES.spinCost)} lost` : r.timed_out ? "Time's up" : 'Not quite'}
+        sub={ok ? (won > 0 ? 'Added to Available to withdraw.' : `You've earned the ${naira(RULES.dailyCap)} daily maximum from spins.`) : `The answer was ${r.answer_text}.${paid ? '' : kind === 'bonus' ? ' That was a study reward spin.' : ' No charge — that was a free spin.'}`}>
         <Gap h={18} />
         <Card style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}><T v="caption" c={C.ink2}>Today</T><T v="bodyStrong" style={{ fontFamily: F.x }}>{naira(earned)} of {naira(RULES.dailyCap)}</T></View>
-          <Pips res={res.slice(-RULES.freeSpins)} n={RULES.freeSpins} w={22} />
+          <Pips res={r.results_today.slice(-RULES.freeSpins)} n={RULES.freeSpins} w={22} />
         </Card>
         <Gap h={18} />
         {capHit
@@ -124,40 +151,44 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
     );
   }
 
-  function geniusAnswered(ok: boolean, answer: string) {
-    const r = [...(sRef.current.G?.res ?? []), ok ? 1 : 0] as (0 | 1)[];
-    const miss = r.filter((x) => !x).length;
-    const twoInRow = r.length >= 2 && !r[r.length - 1] && !r[r.length - 2];
-    if (twoInRow || miss >= 2) return endGenius('lose', r);
-    if (r.length === 3) return endGenius(miss ? 'refund' : 'win', r);
-    set((p) => ({ ...p, G: { res: r } }));
+  function askGenius(num: number, q: ShownQ, step: number) {
+    const id = sRef.current.G!.id;
+    let res: GeniusAnswer | null = null;
     sheet.open(
-      <Result medal={<Emoji e={ok ? '🫡' : '🤭'} />}
-        title={ok ? 'Correct! Keep going' : 'Missed one — careful now'}
-        sub={`${ok ? '' : `The answer was ${answer}. Another miss in a row loses your stake. `}${3 - r.length} question${3 - r.length > 1 ? 's' : ''} to go.`}>
+      <QuestionSheet num={num} q={q} genius step={step}
+        onAnswer={async (choice) => {
+          res = await api.answerGenius(id, choice);
+          return res;
+        }}
+        onDone={() => (res ? geniusAnswered(res) : lostConnection())} />,
+      { locked: true },
+    );
+  }
+
+  function geniusAnswered(r: GeniusAnswer) {
+    set((p) => ({ ...p, winnings: Number(r.available_balance), deposit: Number(r.play_balance), G: p.G && { ...p.G, res: r.results } }));
+    if (r.status !== 'open') return endGenius(r.status, r.results, Number(r.stake));
+    const n = r.results.length;
+    sheet.open(
+      <Result medal={<Emoji e={r.correct ? '🫡' : '🤭'} />}
+        title={r.correct ? 'Correct! Keep going' : 'Missed one — careful now'}
+        sub={`${r.correct ? '' : `The answer was ${r.answer_text}. One more miss loses your stake. `}${3 - n} question${3 - n > 1 ? 's' : ''} to go.`}>
         <Gap h={18} />
-        <Btn kind="gold" label={`Spin for question ${r.length + 1}`} onPress={() => { sheet.close(); setTimeout(spin, 350); }} />
+        <Btn kind="gold" label={`Spin for question ${n + 1}`} onPress={() => { sheet.close(); setTimeout(spin, 350); }} />
       </Result>,
       { locked: true },
     );
   }
 
-  function endGenius(kind: 'win' | 'lose' | 'refund', r: (0 | 1)[]) {
-    const paidStake = sRef.current.G?.stake ?? RULES.stake;
+  function endGenius(status: 'won' | 'lost' | 'refunded' | 'open', r: (0 | 1)[], paidStake: number) {
     set((p) => ({ ...p, G: null }));
-    if (kind === 'win') {
-      set((p) => ({ ...p, winnings: p.winnings + RULES.geniusWin, life: { ...p.life, earned: p.life.earned + RULES.geniusWin, gwins: p.life.gwins + 1 } }));
-      addHist({ t: 'gwin', ti: 'Genius round won', sub: `3/3 correct · stake ${naira(paidStake)}`, a: RULES.geniusWin });
-      playSfx('jackpot');
-      tap('ok');
-    } else if (kind === 'refund') {
-      set((p) => ({ ...p, deposit: p.deposit + paidStake }));
-      addHist({ t: 'refund', ti: 'Genius stake returned', sub: '2/3 correct', a: paidStake });
-    } else addHist({ t: 'loss', ti: 'Genius round lost', sub: r.length === 2 ? 'Missed 2 in a row' : 'Missed 2 of 3', a: -paidStake });
+    sync().catch(() => {});
+    const kind = status === 'won' ? 'win' : status === 'refunded' ? 'refund' : 'lose';
+    if (kind === 'win') { playSfx('jackpot'); tap('ok'); }
     const m = {
-      win: [<Emoji e="🫡" />, `Genius! You won ${naira(RULES.geniusWin)}`, "Three for three. It's in your reward balance — withdraw today."],
-      refund: [<Medal kind="neutral" icon="shield" />, 'Close one — stake returned', `You missed one question, so your ${naira(paidStake)} is back in your Play wallet.`],
-      lose: [<Emoji e="🤭" />, 'Round lost', `You missed two questions, so the ${naira(paidStake)} stake is gone. Shake it off and try again.`],
+      win: [<Emoji key="m" e="🫡" />, `Genius! You won ${naira(RULES.geniusWin)}`, "Three for three. It's in Available to withdraw."],
+      refund: [<Medal key="m" kind="neutral" icon="shield" />, 'Close one — stake returned', `You missed one question, so your ${naira(paidStake)} is back in your Play wallet.`],
+      lose: [<Emoji key="m" e="🤭" />, 'Round lost', `You missed two questions, so the ${naira(paidStake)} stake is gone. Shake it off and try again.`],
     }[kind];
     sheet.open(
       <Result medal={m[0]} title={m[1] as string} sub={m[2] as string}>
@@ -224,12 +255,18 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
     );
   }
 
-  function startGenius() {
-    const gs = geniusStake(sRef.current);
-    set((p) => ({ ...p, deposit: p.deposit - gs, G: { res: [], stake: gs } }));
-    sheet.close();
-    toast('Genius round started — spin for question 1');
-    setTimeout(spin, 800);
+  async function startGenius() {
+    try {
+      const g = await api.startGenius();
+      set((p) => ({ ...p, deposit: Number(g.play_balance), G: { id: g.round_id, res: g.results, stake: Number(g.stake) } }));
+      sheet.close();
+      toast(g.resumed ? 'Your Genius round is still open — spin to continue' : 'Genius round started — spin for question 1');
+      setTimeout(spin, 800);
+    } catch (e) {
+      sheet.close();
+      if (e instanceof ApiError && e.code === 'insufficient_funds') return setTimeout(() => money.topUp(geniusSheet), 380);
+      toast(friendly(e));
+    }
   }
 
   const dark = !!G;

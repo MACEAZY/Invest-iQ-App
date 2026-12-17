@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { auth, friendly } from '../api';
 import { haptic } from '../sound';
 import { useStore } from '../store';
 import { C, F } from '../theme';
@@ -9,10 +10,10 @@ import { Input, PhoneField, T, useToast } from '../ui';
 // Figma "Login card" (node 145:5105): a white bottom-sheet modal over the onboarding.
 // 412×497 at design size, 32px top radius, 28/24/34/24 padding, 20px between the form and the terms.
 export default function LoginModal({ visible, onClose, onSignUp }: { visible: boolean; onClose: () => void; onSignUp: () => void }) {
-  const { s: st, set } = useStore();
+  const { set } = useStore();
   const toast = useToast();
   const insets = useSafeAreaInsets();
-  const name = st.pw ? st.name.split(' ')[0] : '';
+  const [busy, setBusy] = useState(false);
   const [ph, setPh] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
@@ -29,13 +30,23 @@ export default function LoginModal({ visible, onClose, onSignUp }: { visible: bo
   }, [visible, anim]);
 
   const digits = ph.replace(/\D/g, '');
-  const ready = digits.length >= 10 && pw.length > 0;
-  const submit = () => {
+  const ready = digits.length >= 10 && pw.length > 0 && !busy;
+  const submit = async () => {
+    if (busy) return;
     if (digits.length < 10) return setErr('Enter a valid phone number (10 digits after +234).');
     if (!pw) return setErr('Enter your password.');
-    haptic.win();
-    set((p) => ({ ...p, authed: true, onboarded: true, phone: digits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3') }));
-    toast(`Welcome back${name ? `, ${name}` : ''}`);
+    setBusy(true);
+    try {
+      await auth.signIn(digits, pw);
+      haptic.win();
+      set((p) => ({ ...p, onboarded: true }));
+      toast('Welcome back');
+    } catch (e) {
+      haptic.lose();
+      setErr(friendly(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (!mounted) return null;
@@ -64,7 +75,7 @@ export default function LoginModal({ visible, onClose, onSignUp }: { visible: bo
             <View style={{ gap: 8 }}>
               <Pressable onPress={submit} disabled={!ready} accessibilityRole="button" accessibilityState={{ disabled: !ready }}
                 style={({ pressed }) => [s.cta, { backgroundColor: ready ? C.primary : '#D0C6F0', transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-                <T v="heading" c={C.white}>Continue</T>
+                <T v="heading" c={C.white}>{busy ? 'Logging in…' : 'Continue'}</T>
               </Pressable>
               <Pressable onPress={() => { haptic.tap(); onSignUp(); }} accessibilityRole="button" style={s.link}>
                 <T v="label" c={C.primary} style={{ fontFamily: F.s, lineHeight: 24 }}><T v="label" c={C.ink2} style={{ fontFamily: F.s, lineHeight: 24 }}>New here?</T>{' Create an account'}</T>

@@ -7,12 +7,12 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ---
 
-## Current state (as of 2026-11-28)
+## Current state (as of 2026-12-17)
 
 **Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
 
-- **Stage:** a clickable front-end prototype (Expo / React Native, tested on iPhone via Expo Go). The Figma design and the app are in sync.
-- **Not real yet:** there is no backend. AI note reading, OTP, payments, top-ups, withdrawals and the leaderboard are simulated, and data lives on the phone.
+- **Stage:** the app (Expo / React Native) now runs on a real backend (Supabase). Accounts, both wallets, spins, Genius rounds, study rewards, history and the leaderboard are on the server. See [`BACKEND.md`](BACKEND.md).
+- **Not real yet:** OTP (any 4 digits pass), payments (top-ups are test money), payouts (withdrawals stay pending), the study AI (sample notes and questions on the phone), Pro payment, and notifications.
 - **Domain:** investiq.study
 - **Repos:** the app is `MACEAZY/Invest-iQ-App` (`mobile/` is the Expo app). The waitlist site is its own repo, `MACEAZY/investiq-Website`, with a preview-then-approve release rule.
 - **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
@@ -22,9 +22,12 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
   - Each day starts with 4 free spins, then each spin costs ₦50, and a right answer pays ₦200.
   - Spin winnings are capped at ₦1,500 a day.
   - Genius rounds cost ₦1,000 to enter (₦800 on a 7-day study streak) and pay ₦1,500 for 3 of 3 right.
-- **Next phase:** backend integration. That covers accounts and OTP, the wallet ledger, payments, the game server, the study AI, the leaderboard and notifications.
+- **Next phase:** a payment provider for top-ups and payouts, an SMS provider for OTP, and the study AI on the server.
 
 ### Open decisions for the PM
+
+- [ ] Payment and SMS providers: which ones (e.g. Paystack for money, Termii or Twilio for OTP)? Both are needed before real users.
+- [ ] Bonus spins from studying are capped at 3 a day on the server, because practice questions are still checked on the phone. Is 3 right?
 
 - [ ] How is Pro paid: by card or from the Play wallet? It can never be paid from Available to withdraw.
 - [ ] Should the daily spin cap stay at ₦1,500? It isn't a multiple of the ₦200 win, so the alternatives are ₦1,400 or ₦1,600.
@@ -38,6 +41,23 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-17 · Backend live on Supabase; the app now uses it
+
+- **New backend:** Supabase project for Investiq. Database tables, money functions and a sign-up function are in `supabase/`, and the details are in [`BACKEND.md`](BACKEND.md).
+- **Accounts:** sign-up and login are real (phone + password). The OTP step is still simulated.
+- **Wallets:** both balances live on the server, and every movement is logged in a ledger. The `WALLET.md` rules are enforced there, including "no money from Available to withdraw into the Play wallet".
+- **Spins and Genius:** the server picks each question, checks the answer and the 8-second limit, and pays wins. The answers are no longer in the app, so they can't be looked up. A Genius round survives a reload, and leaving mid-question counts as a miss.
+- **Daily cap:** the ₦1,500 cap is exact. After seven ₦200 wins (₦1,400), the eighth right answer pays ₦100.
+- **Top-up:** test money only, behind a switch (`sandbox_payments`) that must be turned off before real money.
+- **Withdraw:** students add a payout account (bank, 10-digit number, name), and only the last 4 digits are stored. The ₦1,000 minimum is enforced. Requests show as Pending, because no payout provider is connected yet.
+- **Leaderboard and Profile ranks:** real players only. The sample players and made-up numbers (#212, 18,400 players, "▲ 3 places") are gone. With few testers the board will look empty.
+- **Study:** bonus spins and the study streak are granted by the server, capped at 3 bonus spins a day. Notes, decks and practice questions are still the samples on the phone.
+- **Removed:** the sample money, history and sample notifications that new installs used to start with. Testers start at ₦0.
+- **Tested:** in SQL as a signed-in user, then live from the preview in a browser. The browser test caught a permissions bug that blocked sign-up, and it's fixed.
+- **Also:** carried over the responsive onboarding-card fix that missed the last merge, and added an ESLint config so `npm run lint` works.
+- **Screens affected:** Login, Sign-up, Play (spin and Genius), Play Wallet/History, Leaderboard, Profile, Practice results, Revision check-in, top-up and withdraw sheets.
+- **Decisions raised:** the payment and SMS providers, and the study bonus cap (both under Open decisions).
 
 ### 2026-12-04 01:05 · App updated to the new Figma "New User" section: onboarding, splash, login as a modal
 

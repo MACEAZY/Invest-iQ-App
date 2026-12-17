@@ -28,9 +28,10 @@ These rules are fixed product decisions. The backend must enforce them on the se
 4. Every stake (₦50 spins and Genius stakes) comes from the **Play wallet**.
 5. **Users cannot stake from Available to withdraw.** There is no transfer from Available to withdraw into the Play wallet. To play with winnings, a user has to withdraw them and top up again. This encourages discipline and stops users from losing their earnings.
 
-## Where this lives in the prototype
+## Where this is enforced
 
-- Top up: `src/sheets.tsx` (`deposit + amt`)
-- Withdraw: `src/sheets.tsx` (`winnings - a`, capped at `winnings`)
-- Spins and Genius stakes: `src/screens/Play.tsx` (`deposit - RULES.spinCost`, `deposit - gs`)
-- Wins: `src/screens/Play.tsx` (`winnings + RULES.perWin` / `RULES.geniusWin`)
+On the server (Supabase). See [`BACKEND.md`](BACKEND.md).
+
+- Every balance change goes through `_post()` and writes a ledger line (`wallet_ledger`).
+- The ledger only allows these kinds. On the Play wallet: `top_up`, `spin_stake`, `genius_stake`, `genius_refund`. On Available to withdraw: `spin_win`, `genius_win`, `withdrawal`, `withdrawal_reversal`. No kind moves money from Available to withdraw into the Play wallet (rule 5).
+- Balances can't go below zero, and users can't write to wallets or the ledger directly.

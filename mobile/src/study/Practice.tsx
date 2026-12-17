@@ -9,7 +9,7 @@ import { C, F } from '../theme';
 import { Btn, Emoji, Gap, Icon, T } from '../ui';
 import { Qn, STUDY, TEMPLATES } from './content';
 import { readyQuestions } from './Deck';
-import { applyPractice, Rewards } from './logic';
+import { claimPractice, Rewards } from './logic';
 
 export function Options({ q, pick, onPick }: { q: Qn; pick: number | null; onPick: (i: number) => void }) {
   const done = pick !== null;
@@ -82,9 +82,8 @@ export default function Practice({ id }: { id: string }) {
     const pct = Math.round((correct / qs.length) * 100);
     // weak topics = any topic with a wrong answer
     const weakTopics = [...new Set(qs.filter((_, k) => !answers[k]).map((x) => x.topic))];
-    setRewards(applyPractice(s, correct, qs.length).rewards);
-    set((p) => {
-      const { next: n } = applyPractice(p, correct, qs.length);
+    claimPractice(set, correct, qs.length).then(setRewards).catch(() => setRewards({ spinsFromCorrect: 0, streakBonus: 0, streak: s.streak.count, extended: false, bankAfter: s.correctBank, capped: false }));
+    set((n) => {
       const due = Date.now() + STUDY.reviewDays * 864e5;
       const keep = n.reviews.filter((rv) => !(rv.deckId === d.id && weakTopics.includes(rv.topic) && rv.status !== 'passed'));
       const fresh: Review[] = weakTopics.map((t) => ({ id: Math.random().toString(36).slice(2, 10), deckId: d.id, code: d.code, topic: t, dueAt: due, status: 'scheduled' }));
@@ -159,7 +158,7 @@ export default function Practice({ id }: { id: string }) {
             <T v="label" c={C.gold}>Rewards</T>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
               <View style={st.rw}><T style={{ fontSize: 22 }}>🔥</T><T v="heading" c={C.white} style={{ fontFamily: F.x }}>{rewards?.streak ?? '—'} days</T><T v="caption" c={C.soft}>{rewards?.extended ? 'Streak extended' : 'Streak'}</T></View>
-              <View style={st.rw}><Icon n="gift" c={C.gold} /><T v="heading" c={C.white} style={{ fontFamily: F.x }}>+{earned} spin{earned === 1 ? '' : 's'}</T><T v="caption" c={C.soft}>{rewards?.streakBonus ? 'incl. streak bonus' : `${rewards?.bankAfter ?? 0}/${STUDY.correctPerSpin} to the next`}</T></View>
+              <View style={st.rw}><Icon n="gift" c={C.gold} /><T v="heading" c={C.white} style={{ fontFamily: F.x }}>+{earned} spin{earned === 1 ? '' : 's'}</T><T v="caption" c={C.soft}>{rewards?.capped ? 'Daily study bonus limit hit' : rewards?.streakBonus ? 'incl. streak bonus' : `${rewards?.bankAfter ?? 0}/${STUDY.correctPerSpin} to the next`}</T></View>
             </View>
           </View>
         </ScrollView>

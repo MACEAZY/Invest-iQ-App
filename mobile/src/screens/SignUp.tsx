@@ -6,8 +6,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { api, auth, friendly } from '../api';
 import { haptic } from '../sound';
-import { Acad, scramble, useStore } from '../store';
+import { Acad, useStore } from '../store';
 import { Course, DEPARTMENTS, LEVELS, SEMESTERS, suggestCourses, UNIVERSITIES } from '../study/content';
 import { CourseEditor } from '../study/Setup';
 import { C, F, TY } from '../theme';
@@ -195,6 +196,7 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
   const [sem, setSem] = useState<string>(st.acad?.sem ?? 'First');
   const [courses, setCourses] = useState<Course[]>(st.acad?.courses ?? []);
   const [later, setLater] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const order = mode === 'signup' ? [...ACCOUNT, ...STUDY] : STUDY;
   const idx = order.indexOf(step);
@@ -212,14 +214,40 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
 
   const finish = () => {
     const acad: Acad = { uni, dept, level, sem, courses: later ? [] : courses };
-    set((p) => ({
-      ...p,
-      authed: true,
-      acad,
-      ...(mode === 'signup'
-        ? { name: user.trim(), phone: digits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3'), photo: photo ?? undefined, pw: scramble(pw) }
-        : {}),
-    }));
+    set((p) => ({ ...p, acad }));
+    // Saved to the profile; if it fails the phone keeps it and the next edit retries.
+    api.updateProfile({ university: uni, department: dept, level, semester: sem, courses: acad.courses })
+      .catch(() => toast('Saved on this phone. We’ll sync your courses when you’re back online.'));
+  };
+
+  // Account steps → a real account. OTP stays simulated until an SMS provider is connected.
+  const sendCode = async () => {
+    if (digits.length < 10) return setErr('Enter the 10 digits after +234.');
+    setBusy(true);
+    try {
+      if (await auth.phoneExists(digits)) return setErr('This number already has an account. Log in instead.');
+      toast(`Code sent to +234 ${digits.slice(0, 3)} ••• ${digits.slice(-4)} · any 4 digits works for now`);
+      setOtp('');
+      go('otp');
+    } catch (e) {
+      setErr(friendly(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const createAccount = async () => {
+    if (user.trim().length < 3) return setErr('Use at least 3 characters.');
+    setBusy(true);
+    try {
+      if (photo) set((p) => ({ ...p, photo }));
+      await auth.signUp(digits, pw, user.trim());
+      haptic.win();
+      // Signed in: the app moves on to the study-space steps.
+    } catch (e) {
+      haptic.lose();
+      setErr(friendly(e));
+      setBusy(false);
+    }
   };
 
   if (step === 'creating') {
@@ -239,8 +267,8 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
       </>
     );
     cta = {
-      label: 'Send OTP', ok: digits.length >= 10,
-      on: () => { if (digits.length < 10) return setErr('Enter the 10 digits after +234.'); toast(`Code sent to +234 ${digits.slice(0, 3)} ••• ${digits.slice(-4)} · any 4 digits works`); setOtp(''); go('otp'); },
+      label: busy ? 'Checking…' : 'Send OTP', ok: digits.length >= 10 && !busy,
+      on: sendCode,
     };
   } else if (step === 'otp') {
     body = (
@@ -295,8 +323,8 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
       </>
     );
     cta = {
-      label: 'Continue', ok: user.trim().length >= 3,
-      on: () => { if (user.trim().length < 3) return setErr('Use at least 3 characters.'); go('uni'); },
+      label: busy ? 'Creating account…' : 'Create account', ok: user.trim().length >= 3 && !busy,
+      on: createAccount,
     };
   } else if (step === 'uni') {
     const open = () => sheet.open(<PickSheet title="Search universities" items={UNIVERSITIES} value={uni} onPick={(v) => { haptic.tick(); setUni(v); sheet.close(); }} />);

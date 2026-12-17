@@ -3,7 +3,7 @@ import {
 } from '@expo-google-fonts/dm-sans';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavCtx, Route } from './src/nav';
 import Board from './src/screens/Board';
@@ -24,7 +24,7 @@ import Review from './src/study/Review';
 import Upload from './src/study/Upload';
 import AllCourses from './src/study/AllCourses';
 import { C } from './src/theme';
-import { Overlays, Tab, TabBar } from './src/ui';
+import { Btn, Overlays, T, Tab, TabBar } from './src/ui';
 
 function Screen({ r }: { r: Route }) {
   switch (r.name) {
@@ -39,8 +39,37 @@ function Screen({ r }: { r: Route }) {
   }
 }
 
+/** Shown after login until the account has loaded from the server. */
+function Connecting() {
+  const { sync } = useStore();
+  const [failed, setFailed] = useState(false);
+  const retry = useCallback(() => { setFailed(false); sync().catch(() => setFailed(true)); }, [sync]);
+  useEffect(() => { retry(); }, [retry]);
+  return (
+    <View style={[styles.center, { padding: 32, gap: 14 }]}>
+      {failed ? (
+        <>
+          <T v="title" style={{ textAlign: 'center' }}>{'You’re offline'}</T>
+          <T v="body" style={{ textAlign: 'center' }}>{'We need a connection to load your wallet and today’s spins.'}</T>
+          <Btn label="Try again" onPress={retry} />
+        </>
+      ) : (
+        <>
+          <ActivityIndicator color={C.primary} />
+          <T v="caption">Loading your account…</T>
+        </>
+      )}
+    </View>
+  );
+}
+
 function Root() {
-  const { s, set, ready } = useStore();
+  const { s, set, ready, sync } = useStore();
+  // Balances can change elsewhere (payouts, another device): refresh when the app comes back.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active' && s.authed) sync().catch(() => {}); });
+    return () => sub.remove();
+  }, [s.authed, sync]);
   const [tab, setTab] = useState<Tab>('study');
   const [stack, setStack] = useState<Route[]>([]);
   const [splash, setSplash] = useState(true);
@@ -60,6 +89,7 @@ function Root() {
     return <><StatusBar style="light" /><Onboarding onCreate={toSignup} startLogin={!!s.onboarded} /></>;
   }
   if (!s.authed) return <SignUp onExit={() => setAuth('login')} />;
+  if (!s.synced) return <Connecting />;
   if (!s.acad) return <SignUp mode="study" onExit={() => {}} />;
 
   const top = stack[stack.length - 1];

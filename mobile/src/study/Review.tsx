@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Btn, Emoji, Gap, Icon, T } from '../ui';
 import { TEMPLATES } from './content';
-import { applyPractice } from './logic';
+import { claimPractice } from './logic';
 import { Explain, Options } from './Practice';
 
 /** Revision check-in: one fresh question on a topic the student struggled with a few days ago. */
@@ -28,13 +28,11 @@ export default function Review({ id }: { id: string }) {
     setPick(k);
     good ? haptic.win() : haptic.lose();
     play(good ? 'win' : 'lose');
-    set((p) => {
-      const { next } = applyPractice(p, good ? 1 : 0, 1);
-      return {
-        ...next,
-        reviews: next.reviews.map((x) => (x.id !== id ? x : good ? { ...x, status: 'passed' } : { ...x, status: 'again', dueAt: Date.now() + 2 * 864e5 })),
-      };
-    });
+    set((p) => ({
+      ...p,
+      reviews: p.reviews.map((x) => (x.id !== id ? x : good ? { ...x, status: 'passed' } : { ...x, status: 'again', dueAt: Date.now() + 2 * 864e5 })),
+    }));
+    claimPractice(set, good ? 1 : 0, 1).catch(() => {});
   };
 
   return (

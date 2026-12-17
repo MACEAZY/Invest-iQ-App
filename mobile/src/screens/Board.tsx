@@ -1,31 +1,36 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
-import {BOARDS, Player} from '../data';
+import { api, BoardRow } from '../api';
+import { Player } from '../data';
 import { useStore } from '../store';
 import { C, F, naira } from '../theme';
 import { Avatar, Icon, T, TAB_SPACE } from '../ui';
 
 type Period = 'today' | 'week' | 'all';
-const RESET: Record<Period, string> = { today: 'Resets at midnight', week: 'Resets Sunday, 11:59 PM', all: 'Since you joined · Mar 2026' };
+const RESET: Record<Period, string> = { today: 'Resets at midnight', week: 'Last 7 days', all: 'All-time winnings' };
 const RING: Record<number, [string, string, ...string[]]> = { 1: ['#FFF2B8', C.gold, '#B97A0C'], 2: ['#F2F2F7', '#9EA3B5'], 3: ['#FFD2B0', '#C4743F'] };
 
 export default function Board({ onProfile }: { onProfile: () => void }) {
   const { s } = useStore();
   const insets = useSafeAreaInsets();
   const [per, setPer] = useState<Period>('week');
-  const meVal = per === 'today' ? s.day.earned : per === 'week' ? 5500 + s.day.earned : s.life.earned;
-  const { rows, meRank } = useMemo(() => {
-    const base: Player[] = BOARDS[per].map((r) => ({ ...r }));
-    if (per !== 'all') base.push({ name: 'You', av: s.photo ?? s.avatar, v: meVal, mv: 3, acc: 75, me: true });
-    base.sort((a, b) => b.v - a.v);
-    const i = base.findIndex((r) => r.me);
-    return { rows: base, meRank: i < 0 ? 212 : i + 1 };
-  }, [per, meVal]);
+  const [data, setData] = useState<Record<Period, { rows: BoardRow[]; me: { rank: number; v: number } | null } | undefined>>({ today: undefined, week: undefined, all: undefined });
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setErr(false);
+    api.leaderboard(per).then((d) => live && setData((x) => ({ ...x, [per]: d }))).catch(() => live && setErr(true));
+    return () => { live = false; };
+  }, [per, s.winnings]);
+  const cur = data[per];
+  const meVal = cur?.me?.v ?? 0;
+  const meRank = cur?.me?.rank ?? null;
+  const rows: Player[] = (cur?.rows ?? []).map((r) => ({ name: r.name, av: r.me ? s.photo ?? s.avatar : r.av, v: r.v, acc: r.acc, me: r.me }));
   const podium = [rows[1], rows[0], rows[2]];
-  const ahead = meRank > 1 && meRank <= rows.length ? rows[meRank - 2] : null;
+  const ahead = meRank && meRank > 1 && meRank <= rows.length ? rows[meRank - 2] : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -57,6 +62,18 @@ export default function Board({ onProfile }: { onProfile: () => void }) {
               {podium.map((p, k) => {
                 const rank = [2, 1, 3][k];
                 const size = rank === 1 ? 92 : 70;
+                if (!p) {
+                  return (
+                    <View key={'empty' + rank} style={{ flex: rank === 1 ? 1.15 : 1, alignItems: 'center' }}>
+                      <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)', marginBottom: 10 }} />
+                      <T v="bodyStrong" c="rgba(255,255,255,0.6)" style={{ marginTop: 8 }}>Open</T>
+                      <T v="label" c="rgba(255,255,255,0.4)">{naira(0)}</T>
+                      <LinearGradient colors={['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.02)']} style={[st.step, { height: rank === 1 ? 74 : rank === 2 ? 52 : 38 }]}>
+                        <T v="title" c="rgba(255,255,255,0.25)" style={{ fontSize: 28 }}>{rank}</T>
+                      </LinearGradient>
+                    </View>
+                  );
+                }
                 return (
                   <View key={p.name + rank} style={{ flex: rank === 1 ? 1.15 : 1, alignItems: 'center' }}>
                     <View style={{ width: size, height: size + 10 }}>
@@ -80,16 +97,18 @@ export default function Board({ onProfile }: { onProfile: () => void }) {
           </View>
         </View>
         <View style={{ padding: 20, gap: 8 }}>
-          {rows.slice(3, 20).map((p, i) => <Row key={p.name} p={p} rank={i + 4} />)}
-          <T v="caption" c={C.ink3} style={{ textAlign: 'center', marginTop: 8 }}>Sample players and scores for the prototype.</T>
+          {rows.slice(3, 50).map((p, i) => <Row key={p.name + i} p={p} rank={(cur?.rows[i + 3]?.rank) ?? i + 4} />)}
+          <T v="caption" c={err ? C.danger : C.ink3} style={{ textAlign: 'center', marginTop: 8 }}>
+            {err ? 'Couldn’t load the leaderboard. Check your connection.' : !cur ? 'Loading…' : rows.length === 0 ? 'No winners yet for this period. Win a spin to take the top spot.' : 'Ranked by winnings from spins and Genius rounds.'}
+          </T>
         </View>
       </ScrollView>
       <View style={[st.pinned, { bottom: Math.max(insets.bottom, 12) + 98 }]}>
-        <T v="label" c={C.soft} style={{ width: 34, textAlign: 'center' }}>#{meRank}</T>
+        <T v="label" c={C.soft} style={{ width: 34, textAlign: 'center' }}>{meRank ? `#${meRank}` : '—'}</T>
         <Avatar i={s.photo ?? s.avatar} size={42} />
         <View style={{ flex: 1 }}>
           <T v="bodyStrong" c={C.white}>You · {s.name.split(' ')[0]}</T>
-          <T v="caption" c={C.soft}>{per === 'all' ? 'Top 2% of 18,400 players' : meRank <= 3 ? 'On the podium!' : ahead ? `${naira(ahead.v - meVal + 50)} to pass #${meRank - 1}` : ''}</T>
+          <T v="caption" c={C.soft}>{!meRank ? 'Win a spin to get on the board' : meRank <= 3 ? 'On the podium!' : ahead ? `${naira(ahead.v - meVal + 1)} to pass #${meRank - 1}` : ''}</T>
         </View>
         <T v="label" c={C.gold} style={{ fontFamily: F.x, fontSize: 15 }}>{naira(meVal)}</T>
       </View>
@@ -105,7 +124,7 @@ function Row({ p, rank }: { p: Player; rank: number }) {
       <View style={{ flex: 1 }}>
         <T v="bodyStrong" numberOfLines={1}>{p.me ? 'You' : p.name}</T>
         <T v="caption" c={C.ink2}>
-          <T v="caption" c={p.mv > 0 ? C.success : p.mv < 0 ? C.danger : C.ink2} style={{ fontFamily: F.b }}>{p.mv > 0 ? `▲ ${p.mv}` : p.mv < 0 ? `▼ ${-p.mv}` : '— 0'}</T> · {p.acc}% accuracy
+          {p.acc}% accuracy
         </T>
       </View>
       <T v="label" style={{ fontFamily: F.x, fontSize: 15 }}>{naira(p.v)}</T>
