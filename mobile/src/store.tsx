@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { api, auth, prettyPhone, ServerState, supabase } from './api';
 
 export type HistType = 'win' | 'gwin' | 'deposit' | 'withdraw' | 'loss' | 'refund';
 export type Hist = { t: HistType; ti: string; sub: string; a: number; ts: number; st?: string };
-export type Genius = { res: (0 | 1)[]; stake?: number } | null;
+export type Genius = { id: string; res: (0 | 1)[]; stake: number } | null;
+export type Bank = { id: string; bank: string; last4: string; name: string } | null;
 
 export type Acad = { uni: string; dept: string; level: string; sem: string; courses: { code: string; title: string; custom?: boolean }[] };
 export type Deck = {
@@ -20,7 +22,6 @@ export type State = {
   phone: string;
   avatar: number; // index into AVATARS (sample players)
   photo?: string; // the user's own picture (camera / library)
-  pw?: string; // prototype only: scrambled locally, never sent anywhere
   cat: number;
   winnings: number;
   deposit: number;
@@ -28,7 +29,10 @@ export type State = {
   day: { d: string; spins: number; earned: number; res: (0 | 1)[] };
   life: { earned: number; answered: number; correct: number; best: number; gwins: number; streak: number };
   hist: Hist[];
-  G: Genius; // persisted so a reload can't dodge a Genius loss
+  G: Genius; // open Genius round, owned by the server (a reload can't dodge a loss)
+  bank: Bank; // default payout account (only the last 4 digits are stored)
+  sandbox: boolean; // top-ups are test money until a payment provider is connected
+  synced: boolean; // true once this session has loaded from the server
   // ---- study
   acad?: Acad;
   pro: boolean;
@@ -42,88 +46,124 @@ export type State = {
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
-const H = 36e5;
-const seed = (): State => {
-  const now = Date.now();
+const emptyDay = () => ({ d: today(), spins: 0, earned: 0, res: [] as (0 | 1)[] });
+const seed = (): State => ({
+  onboarded: false,
+  authed: false,
+  name: '',
+  phone: '',
+  avatar: 7,
+  cat: 0,
+  winnings: 0,
+  deposit: 0,
+  notif: true,
+  day: emptyDay(),
+  life: { earned: 0, answered: 0, correct: 0, best: 0, gwins: 0, streak: 0 },
+  G: null,
+  bank: null,
+  sandbox: false,
+  synced: false,
+  pro: false,
+  freeUploads: 1,
+  decks: [],
+  reviews: [],
+  streak: { count: 0, last: null, day: null, todayAnswers: 0 },
+  bonusSpins: 0,
+  correctBank: 0,
+  hist: [],
+});
+
+// Server-owned fields, mapped onto the app's state shape.
+export function fromServer(p: State, r: ServerState): State {
+  const pr = r.profile;
   return {
-    onboarded: false,
-    authed: false,
-    name: 'Tobi Adebayo',
-    phone: '801 234 5678',
-    avatar: 7,
-    cat: 0,
-    winnings: 2450,
-    deposit: 0,
-    notif: true,
-    day: { d: today(), spins: 0, earned: 0, res: [] },
-    life: { earned: 24950, answered: 58, correct: 46, best: 9, gwins: 2, streak: 4 },
-    G: null,
-    pro: false,
-    freeUploads: 1,
-    decks: [],
-    reviews: [],
-    streak: { count: 0, last: null, day: null, todayAnswers: 0 },
-    bonusSpins: 0,
-    correctBank: 0,
-    hist: [
-      { t: 'win', ti: 'Spin win · Q07', sub: 'Correct answer', a: 500, ts: now - 26 * H },
-      { t: 'withdraw', ti: 'Withdrawal to GTBank ••4417', sub: 'Same-day payout', a: -3000, ts: now - 27 * H, st: 'Completed' },
-      { t: 'gwin', ti: 'Genius round won', sub: '3/3 correct · stake ₦1,000', a: 1500, ts: now - 50 * H },
-      { t: 'deposit', ti: 'Wallet top-up', sub: 'Bank transfer', a: 1000, ts: now - 51 * H, st: 'Completed' },
-      { t: 'loss', ti: 'Genius round lost', sub: 'Missed 2 in a row', a: -1000, ts: now - 74 * H },
-      { t: 'deposit', ti: 'Wallet top-up', sub: 'Bank transfer', a: 1000, ts: now - 75 * H, st: 'Completed' },
-      { t: 'win', ti: 'Spin win · Q21', sub: 'Correct answer', a: 500, ts: now - 98 * H },
-    ],
+    ...p,
+    synced: true,
+    name: pr.name ?? p.name,
+    phone: prettyPhone(pr.phone) || p.phone,
+    pro: pr.is_pro || p.pro,
+    acad: pr.university && pr.department
+      ? { uni: pr.university, dept: pr.department, level: pr.level ?? '100', sem: pr.semester ?? 'First', courses: pr.courses ?? [] }
+      : p.acad,
+    deposit: Number(r.play_balance),
+    winnings: Number(r.available_balance),
+    day: { d: r.today.day, spins: r.today.free_used, earned: Number(r.today.earned), res: r.today.results },
+    bonusSpins: r.bonus_spins,
+    correctBank: r.correct_bank,
+    life: { ...r.life, earned: Number(r.life.earned) },
+    streak: r.streak,
+    G: r.genius ? { id: r.genius.round_id, res: r.genius.results, stake: Number(r.genius.stake) } : null,
+    bank: r.bank,
+    sandbox: r.sandbox_payments,
   };
-};
+}
 
 type Ctx = {
   s: State;
   set: (fn: (s: State) => State) => void;
-  addHist: (h: Omit<Hist, 'ts'>) => void;
   ready: boolean;
+  /** Reload balances, today's spins, history and Genius from the server. */
+  sync: () => Promise<void>;
+  logout: () => Promise<void>;
 };
 const StoreCtx = createContext<Ctx>(null as unknown as Ctx);
-const KEY = 'investiq-v2'; // bump to restart testers at the splash + sign-up
+const KEY = 'investiq-v3'; // v3: real backend; clears the prototype's sample money and history
+
+// Only these fields are cached on the phone; everything about money comes from the server.
+const LOCAL: (keyof State)[] = ['onboarded', 'cat', 'notif', 'photo', 'avatar', 'pro', 'freeUploads', 'decks', 'reviews', 'bannerLater', 'acad'];
+const pickLocal = (s: State) => Object.fromEntries(LOCAL.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) as Partial<State>;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [s, setS] = useState<State>(seed);
   const [ready, setReady] = useState(false);
   const loaded = useRef(false);
+  const syncing = useRef<Promise<void> | null>(null);
 
-  useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (raw) {
-          const saved = { ...seed(), ...(JSON.parse(raw) as State) };
-          if (saved.day?.d !== today()) saved.day = { d: today(), spins: 0, earned: 0, res: [] };
-          setS(saved);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        loaded.current = true;
-        setReady(true);
-      });
+  const sync = useCallback(() => {
+    if (syncing.current) return syncing.current;
+    syncing.current = (async () => {
+      try {
+        const [st, hist] = await Promise.all([api.state(), api.history(100)]);
+        setS((p) => ({ ...fromServer(p, st), hist: hist.map((h) => ({ ...h, st: h.st ?? undefined })) }));
+      } finally {
+        syncing.current = null;
+      }
+    })();
+    return syncing.current;
   }, []);
 
   useEffect(() => {
-    if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(KEY);
+        const session = await auth.session();
+        const local = raw ? (JSON.parse(raw) as Partial<State>) : {};
+        setS((p) => ({ ...p, ...local, authed: !!session }));
+        if (session) await sync().catch(() => {});
+      } catch {
+        // offline or first launch: start logged out
+      } finally {
+        loaded.current = true;
+        setReady(true);
+      }
+    })();
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') setS((p) => ({ ...seed(), ...pickLocal(p), onboarded: true, acad: undefined, authed: false }));
+      if (event === 'SIGNED_IN' && session) {
+        setS((p) => ({ ...p, authed: true }));
+        sync().catch(() => {});
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [sync]);
+
+  useEffect(() => {
+    if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(pickLocal(s))).catch(() => {});
   }, [s]);
 
   const set = useCallback((fn: (s: State) => State) => setS((p) => fn(p)), []);
-  const addHist = useCallback(
-    (h: Omit<Hist, 'ts'>) => setS((p) => ({ ...p, hist: [{ ...h, ts: Date.now() }, ...p.hist] })),
-    [],
-  );
-  return <StoreCtx.Provider value={{ s, set, addHist, ready }}>{children}</StoreCtx.Provider>;
+  const logout = useCallback(async () => { await auth.signOut(); }, []);
+  return <StoreCtx.Provider value={{ s, set, ready, sync, logout }}>{children}</StoreCtx.Provider>;
 }
 
 export const useStore = () => useContext(StoreCtx);
-
-// Not security — just avoids keeping the prototype password as plain text on the phone.
-export const scramble = (pw: string) => {
-  let h = 5381;
-  for (let i = 0; i < pw.length; i++) h = ((h << 5) + h + pw.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-};

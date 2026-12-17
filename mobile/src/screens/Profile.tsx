@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../api';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import {BOARDS} from '../data';
 import { HowItWorks, useMoney } from '../sheets';
 import { useNav } from '../nav';
 import { useStore } from '../store';
@@ -13,7 +13,7 @@ import { Avatar, Card, Icon, IconName, T, Tile, useSheet, useToast } from '../ui
 const TIERS: [number, string][] = [[0, 'Rookie'], [10000, 'Scholar'], [50000, 'Genius'], [150000, 'Legend']];
 
 export default function Profile({ onBack }: { onBack: () => void }) {
-  const { s, set } = useStore();
+  const { s, set, logout } = useStore();
   const insets = useSafeAreaInsets();
   const money = useMoney();
   const sheet = useSheet();
@@ -22,7 +22,12 @@ export default function Profile({ onBack }: { onBack: () => void }) {
   const paywall = usePaywall();
   const L = s.life;
   const acc = Math.round((L.correct / Math.max(1, L.answered)) * 100);
-  const weekly = [...BOARDS.week.map((r) => r.v), 5500 + s.day.earned].sort((a, b) => b - a).indexOf(5500 + s.day.earned) + 1;
+  const [rank, setRank] = useState<{ week: number | null; all: number | null }>({ week: null, all: null });
+  useEffect(() => {
+    Promise.all([api.leaderboard('week'), api.leaderboard('all')])
+      .then(([w, a]) => setRank({ week: w.me?.rank ?? null, all: a.me?.rank ?? null }))
+      .catch(() => {});
+  }, [s.winnings]);
   let ti = 0;
   TIERS.forEach((t, i) => { if (L.earned >= t[0]) ti = i; });
   const next = TIERS[ti + 1];
@@ -61,14 +66,14 @@ export default function Profile({ onBack }: { onBack: () => void }) {
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={[st.rank, { backgroundColor: C.primary }]}>
-            <T v="caption" c={C.soft}>Current Rank</T>
-            <T v="display" c={C.white} style={{ fontSize: 28 }}>#{weekly}</T>
-            <T v="caption" c="#BFF3DC" style={{ fontFamily: F.b }}>▲ 3 places</T>
+            <T v="caption" c={C.soft}>This week</T>
+            <T v="display" c={C.white} style={{ fontSize: 28 }}>{rank.week ? `#${rank.week}` : '—'}</T>
+            <T v="caption" c="#BFF3DC" style={{ fontFamily: F.b }}>{rank.week ? 'Weekly rank' : 'Win a spin to rank'}</T>
           </View>
           <View style={[st.rank, { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }]}>
             <T v="caption" c={C.ink2}>All-time rank</T>
-            <T v="display" style={{ fontSize: 28 }}>#212</T>
-            <T v="caption" c={C.ink2} style={{ fontFamily: F.b }}>of 18,400 players</T>
+            <T v="display" style={{ fontSize: 28 }}>{rank.all ? `#${rank.all}` : '—'}</T>
+            <T v="caption" c={C.ink2} style={{ fontFamily: F.b }}>All-time winnings</T>
           </View>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -101,7 +106,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
         <View style={st.menu}>
           <Item n="wallet" label="Reward balance" value={naira(s.winnings, 2)} onPress={money.withdraw} />
           <Item n="bolt" label="Play wallet" value={naira(s.deposit, 2)} onPress={() => money.topUp()} />
-          <Item n="bank" label="Payout account" value="GTBank ••4417" onPress={() => toast('Payout account — coming soon')} />
+          <Item n="bank" label="Payout account" value={s.bank ? `${s.bank.bank} ••${s.bank.last4}` : 'Add'} onPress={money.payoutAccount} />
         </View>
         <T v="caption" c={C.ink2} style={st.sec}>Settings</T>
         <View style={st.menu}>
@@ -109,7 +114,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
             right={<View style={[st.tg, !s.notif && { backgroundColor: '#D3CEE0' }]} accessibilityRole="switch" accessibilityState={{ checked: s.notif }}><View style={[st.knob, { left: s.notif ? 21 : 3 }]} /></View>} />
           <Item n="shield" label="Security & PIN" onPress={() => toast('Security & PIN — coming soon')} />
           <Item n="help" label="How it works" onPress={() => sheet.open(<HowItWorks onDone={sheet.close} />)} />
-          <Item n="logout" label="Log out" danger onPress={() => { onBack(); set((p) => ({ ...p, authed: false })); }} />
+          <Item n="logout" label="Log out" danger onPress={() => { onBack(); logout().catch(() => toast('Couldn’t log out — check your connection')); }} />
         </View>
       </ScrollView>
     </View>
