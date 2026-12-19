@@ -7,13 +7,13 @@ import { api, BoardRow } from '../api';
 import { Player } from '../data';
 import { useStore } from '../store';
 import { C, F, naira } from '../theme';
-import { Avatar, Icon, T, TAB_SPACE } from '../ui';
+import { Avatar, Icon, T } from '../ui';
 
 type Period = 'today' | 'week' | 'all';
 const RESET: Record<Period, string> = { today: 'Resets at midnight', week: 'Last 7 days', all: 'All-time winnings' };
 const RING: Record<number, [string, string, ...string[]]> = { 1: ['#FFF2B8', C.gold, '#B97A0C'], 2: ['#F2F2F7', '#9EA3B5'], 3: ['#FFD2B0', '#C4743F'] };
 
-export default function Board({ onProfile }: { onProfile: () => void }) {
+export default function Board({ onBack }: { onBack: () => void }) {
   const { s } = useStore();
   const insets = useSafeAreaInsets();
   const [per, setPer] = useState<Period>('week');
@@ -34,7 +34,7 @@ export default function Board({ onProfile }: { onProfile: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: TAB_SPACE + 90 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false}>
         <View style={st.hero}>
           <LinearGradient colors={['#6A46EE', C.primary, '#2B1580']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
           <Svg width="100%" height="100%" viewBox="0 0 412 460" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
@@ -47,8 +47,8 @@ export default function Board({ onProfile }: { onProfile: () => void }) {
           </Svg>
           <View style={{ paddingTop: insets.top }}>
             <View style={st.bar}>
+              <Pressable onPress={onBack} style={st.back} accessibilityLabel="Back" hitSlop={6}><Icon n="back" c={C.white} /></Pressable>
               <T v="title" c={C.white} style={{ flex: 1 }}>Leaderboard</T>
-              <Pressable onPress={onProfile} accessibilityLabel="Profile" style={st.me}><Avatar i={s.photo ?? s.avatar} size={42} /></Pressable>
             </View>
             <View style={st.seg} accessibilityRole="tablist">
               {(['today', 'week', 'all'] as Period[]).map((p) => (
@@ -103,7 +103,7 @@ export default function Board({ onProfile }: { onProfile: () => void }) {
           </T>
         </View>
       </ScrollView>
-      <View style={[st.pinned, { bottom: Math.max(insets.bottom, 12) + 98 }]}>
+      <View style={[st.pinned, { bottom: Math.max(insets.bottom, 12) + 8 }]}>
         <T v="label" c={C.soft} style={{ width: 34, textAlign: 'center' }}>{meRank ? `#${meRank}` : '—'}</T>
         <Avatar i={s.photo ?? s.avatar} size={42} />
         <View style={{ flex: 1 }}>
@@ -134,7 +134,8 @@ function Row({ p, rank }: { p: Player; rank: number }) {
 
 const st = StyleSheet.create({
   hero: { borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' },
-  bar: { height: 64, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 16 },
+  bar: { height: 64, flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 16 },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   me: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', marginHorizontal: 20, marginTop: 4, padding: 4, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)' },
   segBtn: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

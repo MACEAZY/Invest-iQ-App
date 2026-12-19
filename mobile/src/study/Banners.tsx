@@ -363,7 +363,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
     // ---------- Leaderboard family ----------
     case 'rank':
       return (
-        <Pressable onPress={() => nav.home('board')} accessibilityRole="button" style={[st.card, st.white, { height: 168, padding: 0 }]}>
+        <Pressable onPress={() => nav.push({ name: 'board' })} accessibilityRole="button" style={[st.card, st.white, { height: 168, padding: 0 }]}>
           <T v="body" style={{ position: 'absolute', left: 18, top: 20, width: 200, fontSize: 17, lineHeight: 26 }}>You are ahead <T v="body" style={{ fontFamily: F.b, fontSize: 16 }}>{pct}%</T> of students</T>
           <T v="body" c={C.ink3} style={{ position: 'absolute', left: 18, top: 68, fontSize: 14, lineHeight: 24 }}>Tap to check your rank</T>
           <View style={[st.greyBtn, { position: 'absolute', left: 18, top: 104 }]}><T v="body" style={{ fontFamily: F.m, lineHeight: 26 }}>Check your rank</T></View>
@@ -378,7 +378,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
       );
     case 'weekly':
       return (
-        <Pressable onPress={() => nav.home('board')} accessibilityRole="button">
+        <Pressable onPress={() => nav.push({ name: 'board' })} accessibilityRole="button">
           <LinearGradient colors={['#FFF8DE', '#FBE7A6']} style={[st.card, { height: 214, padding: 0, borderWidth: 1, borderColor: '#F1D98C' }]}>
             <Rays w={420} h={214} />
             <Avatar i={2} size={34} style={[st.av, { position: 'absolute', left: 138, top: 14 }]} />
@@ -413,7 +413,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
             </View>
             <T v="body" c="#6E8A72" style={{ lineHeight: 26 }}>correct answers so far</T>
           </View>
-          <Pressable onPress={() => nav.home('board')} accessibilityRole="button" style={st.whiteRow}>
+          <Pressable onPress={() => nav.push({ name: 'board' })} accessibilityRole="button" style={st.whiteRow}>
             <T v="body" style={{ flex: 1, textAlign: 'center', lineHeight: 26 }}>🥳 You’re ahead of {below}% of students</T>
             <Icon n="chevRight" c={C.ink} s={24} />
           </Pressable>

@@ -7,7 +7,7 @@ import {RULES} from '../data';
 import { useMoney } from '../sheets';
 import { HistType, useStore } from '../store';
 import { C, F, naira } from '../theme';
-import { Avatar, Chip, Icon, IconName, T, TAB_SPACE, Tile } from '../ui';
+import { Chip, Icon, IconName, T, Tile } from '../ui';
 
 const FILTERS: [string, string][] = [['all', 'All'], ['win', 'Winnings'], ['deposit', 'Deposits'], ['withdraw', 'Withdrawals'], ['loss', 'Losses']];
 const LOOK: Record<HistType, [IconName, string, string]> = {
@@ -20,7 +20,7 @@ const dayLabel = (ts: number) => {
   return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 };
 
-export default function History({ onProfile }: { onProfile: () => void }) {
+export default function History({ onBack }: { onBack: () => void }) {
   const { s } = useStore();
   const insets = useSafeAreaInsets();
   const money = useMoney();
@@ -33,10 +33,10 @@ export default function History({ onProfile }: { onProfile: () => void }) {
   let last = '';
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: TAB_SPACE + 20 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
       <View style={st.bar}>
+        <Pressable onPress={onBack} style={st.back} accessibilityLabel="Back" hitSlop={6}><Icon n="back" c={C.ink} /></Pressable>
         <T v="title" style={{ flex: 1 }}>Wallet History</T>
-        <Pressable onPress={onProfile} accessibilityLabel="Profile" style={st.me}><Avatar i={s.photo ?? s.avatar} size={42} /></Pressable>
       </View>
       <LinearGradient colors={[C.night, '#122179']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.sum}>
         <View style={st.decor} />
@@ -117,7 +117,8 @@ const Trend = ({ down }: { down?: boolean }) => (
 );
 
 const st = StyleSheet.create({
-  bar: { height: 64, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 16 },
+  bar: { height: 64, flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 16 },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   me: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   sum: { marginHorizontal: 16, marginTop: 6, borderRadius: 24, padding: 18, overflow: 'hidden' },
   decor: { position: 'absolute', left: 230, top: 90, width: 180, height: 180, borderRadius: 90, borderWidth: 26, borderColor: 'rgba(255,255,255,0.05)' },

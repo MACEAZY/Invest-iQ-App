@@ -43,6 +43,7 @@ export type State = {
   streak: Streak;
   bonusSpins: number; // free spins earned by studying
   correctBank: number; // correct practice answers toward the next bonus spin
+  studyDays: string[]; // YYYY-MM-DD days with a practice session on this device (week strip, monthly progress)
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -70,6 +71,7 @@ const seed = (): State => ({
   streak: { count: 0, last: null, day: null, todayAnswers: 0 },
   bonusSpins: 0,
   correctBank: 0,
+  studyDays: [],
   hist: [],
 });
 
@@ -110,7 +112,7 @@ const StoreCtx = createContext<Ctx>(null as unknown as Ctx);
 const KEY = 'investiq-v3'; // v3: real backend; clears the prototype's sample money and history
 
 // Only these fields are cached on the phone; everything about money comes from the server.
-const LOCAL: (keyof State)[] = ['onboarded', 'cat', 'notif', 'photo', 'avatar', 'pro', 'freeUploads', 'decks', 'reviews', 'bannerLater', 'acad'];
+const LOCAL: (keyof State)[] = ['onboarded', 'cat', 'notif', 'photo', 'avatar', 'pro', 'freeUploads', 'decks', 'reviews', 'bannerLater', 'acad', 'studyDays'];
 const pickLocal = (s: State) => Object.fromEntries(LOCAL.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) as Partial<State>;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {

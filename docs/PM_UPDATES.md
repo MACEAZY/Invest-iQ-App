@@ -26,6 +26,9 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ### Open decisions for the PM
 
+- [ ] Course Notes tab: needs its own Figma design (built in the Study home style for now).
+- [ ] Profile → Best streak: the design shows a chevron; what should it open?
+
 
 - [ ] SMS provider for codes: password reset shows a test code on screen until one is connected (`sandbox_otp`), and sign-up still accepts any 4 digits.
 
@@ -44,6 +47,17 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-19 · New Study home, new bottom navigation, Profile links (Figma 216:8427, 216:8916)
+
+- **Study home (rebuilt to the new design):** "Welcome Back" + name and course line, a ring showing study progress this month, an upload banner with a + button, a "Today's focus" card (deck, short description, questions · topics, Start practice, time estimate, Next Up topic), a Monday–Sunday streak strip (flame = studied, red × = missed, blue dot = today, grey dot = coming up), and My courses.
+- **Bottom navigation (everywhere):** Study · Course Notes · Spin & Earn · My Profile, in the new rounded style.
+  - **Course Notes** is a new tab: uploads grouped by course, revision check-ins (moved off the Study home) and an upload button. There is no Figma frame for it yet, so it follows the Study home's style.
+  - **Leaderboard** and **Wallet History** are no longer tabs. They open from Profile.
+- **Profile:** is now the My Profile tab. **All-time rank** has a chevron and opens the Leaderboard. **Total earned** has a chevron and opens Wallet History. The blue card now says "Current Rank".
+- **How the numbers work:** "progress this month" = days with a practice session this month ÷ days in the month. The streak strip uses the practice days saved on the phone plus the current streak from the server.
+- **Removed from the Study home:** the dark streak card, the smart banners and the Recent uploads list (uploads are in Course Notes).
+- **Decisions raised:** (1) the Course Notes tab needs a Figma design; (2) the Profile design shows a chevron on Best streak too, but nothing is linked to it yet.
 
 ### 2026-12-19 · App switched to the new brand blue; "Login Here" on Create Account
 

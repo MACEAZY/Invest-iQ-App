@@ -9,7 +9,9 @@ export type Route =
   | { name: 'review'; id: string }
   | { name: 'courses' }
   | { name: 'allCourses' }
-  | { name: 'profile' };
+  | { name: 'profile' }
+  | { name: 'board' } // Leaderboard, opened from Profile's all-time rank
+  | { name: 'history' }; // Wallet history, opened from Profile's total earned
 
 export type Nav = {
   push: (r: Route) => void;
