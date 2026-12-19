@@ -48,9 +48,10 @@ async function runOne() {
 }
 
 async function failed(job: Job, e: unknown) {
-  const code = e instanceof AIError ? e.code : e instanceof StepFail ? e.message : 'worker_error';
+  // An empty Anthropic balance is ours to fix, not the student's: wait like a missing key.
+  const code = e instanceof AIError && /credit balance/i.test(e.message) ? 'ai_no_credit' : e instanceof AIError ? e.code : e instanceof StepFail ? e.message : 'worker_error';
   console.error('job', job.id, job.step, code, e instanceof Error ? e.message.slice(0, 300) : e);
-  const waitMin = code === 'ai_not_configured' ? 10 : code === 'busy' ? 30 : 0;
+  const waitMin = code === 'ai_not_configured' ? 10 : code === 'busy' || code === 'ai_no_credit' ? 30 : 0;
   if (waitMin) { // not the student's fault and not a real attempt: wait and try again
     await admin.from('ai_jobs').update({ status: 'queued', attempts: job.attempts - 1, last_error: code, run_after: new Date(Date.now() + waitMin * 6e4).toISOString() }).eq('id', job.id);
     await admin.from('study_decks').update({ error_code: code, updated_at: new Date().toISOString() }).eq('id', job.deck_id);

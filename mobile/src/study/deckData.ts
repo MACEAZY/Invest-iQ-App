@@ -60,6 +60,7 @@ export function deckProblem(code?: string | null): string | null {
   return ({
     ai_not_configured: 'Waiting for the study AI to be switched on. Your notes are saved and will be read automatically.',
     busy: 'Our study AI is busy right now. Your notes are saved and will be read shortly.',
+    ai_no_credit: 'Our study AI is paused for a moment. Your notes are saved and will be read automatically.',
     too_many_pages: 'This file has more than 60 pages. Split it into smaller parts and upload them one at a time.',
     file_locked: 'This PDF is password-protected. Save an unlocked copy and upload that.',
     file_unreadable: 'We couldn’t read this file. Try a PDF export, or clearer photos.',

@@ -53,6 +53,12 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-19 · AI key connected; waits if the AI account has no credit
+- The Anthropic key is saved in Supabase and accepted. The Anthropic account has no credit yet, so no notes can be read until credit is added.
+- If the AI account runs out of credit, uploads now wait and retry every 30 minutes (the student sees "paused for a moment") instead of failing.
+- A test deck "AI test notes" (CSC 101) is queued on the test account to prove the pipeline end to end once credit is added; it will be deleted after.
+- **Affects:** Deck screen messages only.
+
 ### 2026-12-19 · Study AI is live (Claude on the server)
 - **Uploads are real now.** PDF, Word, text, PowerPoint (.pptx) or up to 12 photos, 15 MB / 60 pages max. The file goes to private storage; the server reads it (scans and handwriting too), finds the topics and pages, and writes about 20 questions and flashcards. Original files are deleted once read.
 - **Deck screen:** shows live progress while the notes are read, then topics with pages, Flashcards, Study guide, Ask about these notes, More questions, and Delete.
