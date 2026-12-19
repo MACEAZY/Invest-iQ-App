@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
@@ -55,6 +55,19 @@ export default function Onboarding({ onCreate, startLogin }: { onCreate: () => v
     scroller.current?.scrollTo({ x: i * w, animated: true });
   };
   const start = () => { haptic.win(); onCreate(); };
+
+  // Auto-advance every 8s, looping back to the first slide. Restarts after every swipe
+  // (page changes) and pauses while the login card or Forget Password is open.
+  const AUTO_MS = 8000;
+  useEffect(() => {
+    if (!w || loginOpen || forgot !== null) return;
+    const t = setTimeout(() => {
+      const next = (page + 1) % SLIDES.length;
+      setPage(next);
+      scroller.current?.scrollTo({ x: next * w, animated: true });
+    }, AUTO_MS);
+    return () => clearTimeout(t);
+  }, [page, w, loginOpen, forgot]);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.fill, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>

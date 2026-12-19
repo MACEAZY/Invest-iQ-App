@@ -50,6 +50,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 - **Brand colour:** the app now uses the new primary #3542D5 and its family (lighter/darker blues, deep #141F71, night #090E39, tints), the same as the Figma variables. This covers buttons, links, tabs, gradients, banners and shadows. The colour change in Figma did not reach the app by itself; app colours live in `mobile/src/theme.ts`.
 - **Create Account, phone step (Figma 125:6384):** new "Already have an account? **Login Here**" link above Send OTP. It opens the login card.
 - **Splash:** uses the final friends illustration supplied by Israel.
+- **Onboarding slides:** now move to the next slide by themselves every 8 seconds, looping back to the first. A swipe restarts the timer; it pauses while the login card is open.
 - **Not changed yet:** the app icon image files are still the old purple artwork.
 - **Screens affected:** all screens (colour), Create Account, splash.
 
