@@ -173,7 +173,7 @@ export default function ForgotPassword({ onClose, initialPhone = '' }: { onClose
   }
 
   return (
-    <LinearGradient colors={['#F1EDFF', '#F1EDFF', C.white]} locations={[0, 0.15, 0.45]} style={StyleSheet.absoluteFill}>
+    <LinearGradient colors={['#EDEEFF', '#EDEEFF', C.white]} locations={[0, 0.15, 0.45]} style={StyleSheet.absoluteFill}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ paddingTop: insets.top }}>

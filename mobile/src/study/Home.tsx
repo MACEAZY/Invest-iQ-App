@@ -48,7 +48,7 @@ export default function StudyHome() {
       </View>
 
       {/* Streak + rewards */}
-      <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.streak}>
+      <LinearGradient colors={['#141F71', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.streak}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -116,7 +116,7 @@ export default function StudyHome() {
           {acad.courses.length > 0 && <Pressable onPress={() => nav.push({ name: 'allCourses' })} hitSlop={8} accessibilityRole="button"><T v="bodyStrong" c={C.primary}>See All</T></Pressable>}
         </View>
         {acad.courses.length === 0 ? (
-          <Pressable onPress={() => nav.push({ name: 'courses' })} style={[st.card, { marginHorizontal: 20, borderStyle: 'dashed', borderColor: '#CFC7F5' }]} accessibilityRole="button">
+          <Pressable onPress={() => nav.push({ name: 'courses' })} style={[st.card, { marginHorizontal: 20, borderStyle: 'dashed', borderColor: '#C4CBF7' }]} accessibilityRole="button">
             <View style={st.code}><Icon n="plus" c={C.primary} s={20} /></View>
             <View style={{ flex: 1 }}>
               <T v="bodyStrong">Add your courses</T>

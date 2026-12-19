@@ -7,7 +7,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ---
 
-## Current state (as of 2026-12-17)
+## Current state (as of 2026-12-19)
 
 **Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
 
@@ -26,7 +26,6 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ### Open decisions for the PM
 
-- [ ] Onboarding slides: add a visible "I already have an account" link for students who install on a new phone? The new design has none; today they get to login by going back from Create Account.
 
 - [ ] SMS provider for codes: password reset shows a test code on screen until one is connected (`sandbox_otp`), and sign-up still accepts any 4 digits.
 
@@ -46,14 +45,21 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ## Log
 
+### 2026-12-19 · App switched to the new brand blue; "Login Here" on Create Account
+
+- **Brand colour:** the app now uses the new primary #3542D5 and its family (lighter/darker blues, deep #141F71, night #090E39, tints), the same as the Figma variables. This covers buttons, links, tabs, gradients, banners and shadows. The colour change in Figma did not reach the app by itself; app colours live in `mobile/src/theme.ts`.
+- **Create Account, phone step (Figma 125:6384):** new "Already have an account? **Login Here**" link above Send OTP. It opens the login card.
+- **Splash:** uses the final friends illustration supplied by Israel.
+- **Not changed yet:** the app icon image files are still the old purple artwork.
+- **Screens affected:** all screens (colour), Create Account, splash.
+
 ### 2026-12-19 · New splash screen and onboarding slides (Figma "New User", 125:6233)
 
 - **Splash:** light grey screen with the Investiq wordmark, the line "Rewarding academic commitment", and the three-friends illustration along the bottom. It replaces the lavender splash.
 - **Onboarding:** three swipeable slides replace the photo slides: "Study. Learn. Earn Rewards", "Challenge Your Brain To Work" and "Free Spins Every Day". Each has a hand-drawn illustration on top and a dark rounded panel with the copy, a pager and a **Get Started** button.
 - **Get Started** (on every slide) opens the normal Create Account flow (phone number → OTP → password …).
-- **Login:** the new design has no "Login Here" link. Returning students still get the login card automatically. Someone with an account on a new phone reaches it by going back from Create Account.
+- **Login:** returning students still get the login card automatically. (A "Login Here" link on Create Account followed in the next update.)
 - **Screens affected:** splash and onboarding. Old onboarding photos removed from the app.
-- **Decision raised:** should the onboarding have a visible "I already have an account" link (see Open decisions)?
 
 ### 2026-12-17 · Forget Password flow, and Remember Me on login
 

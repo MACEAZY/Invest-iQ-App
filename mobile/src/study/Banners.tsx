@@ -242,7 +242,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
     // ---------- Upgrade ----------
     case 'outOfUploads':
       return (
-        <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.card}>
+        <LinearGradient colors={['#141F71', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.card}>
           <Glow />
           <View style={st.rowBetween}>
             <View style={[st.pill, { backgroundColor: 'rgba(245,184,61,0.16)' }]}><PremiumIcon s={13} /><T v="caption" c={C.gold2} style={{ fontFamily: F.b }}>Investiq Pro</T></View>
@@ -253,7 +253,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
             {['Unlimited PDFs, slides and photos', 'Practice for every course', 'Check-ins on weak topics'].map((t) => (
               <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <View style={st.tick}><Icon n="check" c={C.night} s={12} w={3} /></View>
-                <T v="body" c="#E7E1FF" style={{ lineHeight: 26 }}>{t}</T>
+                <T v="body" c="#E0E3FF" style={{ lineHeight: 26 }}>{t}</T>
               </View>
             ))}
           </View>
@@ -296,7 +296,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
           <T v="display" c={C.white} style={{ fontSize: 27, lineHeight: 32, textAlign: 'center' }}>
             Study with friends{'\n'}and <T v="display" c={C.gold} style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: '400', fontSize: 31 }}>win</T> together
           </T>
-          <T v="caption" c="#EDE8FF" style={{ fontFamily: F.r, textAlign: 'center', fontSize: 14, lineHeight: 24, marginTop: 9, width: 240 }}>Share Investiq with your class group and climb the leaderboard together.</T>
+          <T v="caption" c="#E8EAFF" style={{ fontFamily: F.r, textAlign: 'center', fontSize: 14, lineHeight: 24, marginTop: 9, width: 240 }}>Share Investiq with your class group and climb the leaderboard together.</T>
           <Pressable onPress={() => Share.share({ message: 'I’m practising for exams on Investiq — turn your lecture notes into practice questions and earn spins. Join me!' }).catch(() => {})}
             accessibilityRole="button" style={({ pressed }) => [st.blackBtn, { position: 'absolute', top: 150, paddingHorizontal: 18 }, pressed && { opacity: 0.85 }]}>
             <T v="label" c={C.white} style={{ fontSize: 16, lineHeight: 26 }}>Invite friends</T><Icon n="shareNet" c={C.white} s={20} />
@@ -317,13 +317,13 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
     // ---------- Pro (purple → pink, gem + crown) ----------
     case 'proGlow':
       return (
-        <LinearGradient colors={['#3F2FD8', '#7B5BE8', '#F2D6F2']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={[st.card, { height: 190, padding: 0 }]}>
+        <LinearGradient colors={['#3F2FD8', '#5B67ED', '#F2D6F2']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={[st.card, { height: 190, padding: 0 }]}>
           <Gem size={104} rotate={8} style={{ position: 'absolute', right: 6, top: 44 }} />
           <CrownBadge size={48} style={{ position: 'absolute', right: 98, top: 14 }} />
           <Coin size={26} rotate={20} style={{ position: 'absolute', right: 14, top: 14 }} />
           <View style={{ position: 'absolute', left: 18, top: 27, width: 200, gap: 2 }}>
             <T v="title" c={C.white} style={{ fontSize: 18, lineHeight: 28 }}>Go Pro this semester</T>
-            <T v="body" c="#EDE8FF" style={{ fontSize: 14, lineHeight: 24 }}>Unlimited uploads for every course. ₦{STUDY.proPrice.toLocaleString()}/month.</T>
+            <T v="body" c="#E8EAFF" style={{ fontSize: 14, lineHeight: 24 }}>Unlimited uploads for every course. ₦{STUDY.proPrice.toLocaleString()}/month.</T>
           </View>
           <Pressable onPress={() => paywall()} accessibilityRole="button" style={({ pressed }) => [st.whiteBtn, { position: 'absolute', left: 18, top: 119, gap: 6 }, pressed && { opacity: 0.85 }]}>
             <PremiumIcon s={16} /><T v="label" style={{ fontSize: 16, lineHeight: 26 }}>See Pro</T>
@@ -334,13 +334,13 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
     case 'proStrip':
       return (
         <Pressable onPress={() => paywall()} accessibilityRole="button">
-          <LinearGradient colors={['#EDE6FF', '#FFF0F7', '#FFE3EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.strip, { borderColor: '#C9B8F8' }]}>
+          <LinearGradient colors={['#E7E8FF', '#FFF0F7', '#FFE3EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.strip, { borderColor: '#BABDFC' }]}>
             <CrownBadge size={58} />
             <View style={{ flex: 1, alignItems: 'center' }}>
               <T v="title" style={{ fontSize: 20, lineHeight: 30 }}>Unlock all uploads</T>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T v="body" style={{ lineHeight: 26 }}>Upgrade to Pro</T><PremiumIcon s={13} /></View>
             </View>
-            <View style={[st.roundCta, { backgroundColor: '#7B5BE8' }]}><Icon n="chevRight" c={C.white} s={24} /></View>
+            <View style={[st.roundCta, { backgroundColor: '#5B67ED' }]}><Icon n="chevRight" c={C.white} s={24} /></View>
           </LinearGradient>
         </Pressable>
       );
@@ -437,7 +437,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
     case 'spinReady':
       return (
         <Pressable onPress={() => nav.home('play')} accessibilityRole="button" accessibilityLabel={`${s.bonusSpins} bonus spins ready. Spin now`}>
-          <LinearGradient colors={[C.primary, '#3B1E9E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <LinearGradient colors={[C.primary, '#1B2C9F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             <View style={{ flex: 1 }}>
               <Pill text="Earned by studying" dark />
               <T v="display" c={C.white} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ fontSize: 24, lineHeight: 32, marginTop: 10 }}>{s.bonusSpins} bonus spin{s.bonusSpins > 1 ? 's' : ''} ready</T>
@@ -469,7 +469,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
       return (
         <Pressable onPress={() => nav.push({ name: 'practice', id: d.id })} accessibilityRole="button" style={({ pressed }) => [st.card, st.white, { flexDirection: 'row', alignItems: 'center', gap: 14 }, pressed && { opacity: 0.9 }]}>
           <View style={st.deckArt}>
-            <View style={[st.deckCard, { transform: [{ rotate: '-8deg' }], backgroundColor: '#DCD2FB' }]} />
+            <View style={[st.deckCard, { transform: [{ rotate: '-8deg' }], backgroundColor: '#D2D5FE' }]} />
             <View style={[st.deckCard, { transform: [{ rotate: '4deg' }] }]}><T v="label" c={C.primary} style={{ fontSize: 11 }}>{d.code}</T><T style={{ fontSize: 22 }}>?</T></View>
           </View>
           <View style={{ flex: 1 }}>
@@ -522,7 +522,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
 const Phone = ({ style }: { style?: any }) => (
   <View style={[{ width: 104, height: 214, borderRadius: 22, backgroundColor: '#15122A', padding: 5, transform: [{ rotate: '10deg' }], shadowColor: '#0B0630', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 10 } }, style]} accessible={false}>
     <View style={{ flex: 1, borderRadius: 18, backgroundColor: C.bg, overflow: 'hidden' }}>
-      <LinearGradient colors={['#2A1670', C.night]} style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
+      <LinearGradient colors={['#141F71', C.night]} style={{ height: 96, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ position: 'absolute', top: 6, width: 30, height: 6, borderRadius: 3, backgroundColor: '#000' }} />
         <MiniDial size={70} />
       </LinearGradient>
@@ -566,7 +566,7 @@ function Countdown() {
   const end = new Date(now); end.setHours(24, 0, 0, 0);
   const mins = Math.max(0, Math.round((end.getTime() - now) / 60000));
   return (
-    <View style={[st.pill, { backgroundColor: 'rgba(20,10,56,0.25)' }]}>
+    <View style={[st.pill, { backgroundColor: 'rgba(9,14,57,0.25)' }]}>
       <Icon n="clock" c={C.white} s={14} />
       <T v="caption" c={C.white} style={{ fontFamily: F.b }}>{Math.floor(mins / 60)}h {mins % 60}m left</T>
     </View>
@@ -598,7 +598,7 @@ function MiniDial({ size = 84 }: { size?: number }) {
     return () => a.stop();
   }, [spin]);
   const rot = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const cols = [C.gold, '#7B5BE8', C.gold2, '#2A1670', C.gold, '#7B5BE8', C.gold2, '#2A1670'];
+  const cols = [C.gold, '#5B67ED', C.gold2, '#141F71', C.gold, '#5B67ED', C.gold2, '#141F71'];
   const R = 40;
   return (
     <View style={{ width: size + 8, height: size + 8, alignItems: 'center', justifyContent: 'center' }} accessible={false}>
@@ -662,10 +662,10 @@ const st = StyleSheet.create({
   seg: { flex: 1, height: 10, borderRadius: 5, backgroundColor: C.line },
   segGift: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   deckArt: { width: 64, height: 70, alignItems: 'center', justifyContent: 'center' },
-  deckCard: { position: 'absolute', width: 50, height: 62, borderRadius: 10, backgroundColor: C.surface, borderWidth: 1, borderColor: '#D6CCF7', alignItems: 'center', justifyContent: 'center' },
+  deckCard: { position: 'absolute', width: 50, height: 62, borderRadius: 10, backgroundColor: C.surface, borderWidth: 1, borderColor: '#CCD0FA', alignItems: 'center', justifyContent: 'center' },
   roundCta: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
   day: { flex: 1, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  sheet: { position: 'absolute', width: 54, height: 70, borderRadius: 8, backgroundColor: C.surface, borderWidth: 1, borderColor: '#D6CCF7', padding: 8, gap: 6 },
+  sheet: { position: 'absolute', width: 54, height: 70, borderRadius: 8, backgroundColor: C.surface, borderWidth: 1, borderColor: '#CCD0FA', padding: 8, gap: 6 },
   line: { height: 4, borderRadius: 2, backgroundColor: C.line },
   opt: { height: 7, borderRadius: 4, backgroundColor: C.surface },
   spark: { position: 'absolute', right: 0, top: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' },

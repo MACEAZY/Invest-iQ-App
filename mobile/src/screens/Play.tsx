@@ -275,7 +275,7 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: dark ? C.night : C.bg }}>
-      {dark && <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0.5 }} end={{ x: 0.8, y: 0.5 }} style={StyleSheet.absoluteFill} />}
+      {dark && <LinearGradient colors={['#141F71', C.night]} start={{ x: 0, y: 0.5 }} end={{ x: 0.8, y: 0.5 }} style={StyleSheet.absoluteFill} />}
       <View style={{ paddingTop: insets.top }}>
         {/* App bar */}
         <View style={st.bar}>
@@ -331,7 +331,7 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
         >
           <T v="caption" c={dark ? C.soft : C.ink3} style={{ fontSize: 13, textAlign: 'center' }}>{locked ? 'Daily limit hit —\ntry Genius' : freeLeft === 0 && !dark ? `Swipe or tap —\n${naira(RULES.spinCost)} a spin` : 'Swipe down or\ntap to spin'}</T>
           <Svg width={14} height={58} viewBox="0 0 14 58">
-            <Defs><SvgLG id="a" x1="7" y1="0" x2="7" y2="58" gradientUnits="userSpaceOnUse"><Stop stopColor={dark ? '#FFE7A8' : '#C9BFF4'} /><Stop offset="1" stopColor={dark ? C.gold : C.primary} /></SvgLG></Defs>
+            <Defs><SvgLG id="a" x1="7" y1="0" x2="7" y2="58" gradientUnits="userSpaceOnUse"><Stop stopColor={dark ? '#FFE7A8' : '#BDC3F7'} /><Stop offset="1" stopColor={dark ? C.gold : C.primary} /></SvgLG></Defs>
             <Path d="M7 0V52" stroke="url(#a)" strokeWidth={2} strokeLinecap="round" />
             <Path d="M2 49L7 56L12 49" fill={dark ? C.gold : C.primary} />
           </Svg>
@@ -341,7 +341,7 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
 
       {!dark ? (
         <Pressable onPress={geniusSheet} style={[st.banner, { bottom: Math.max(insets.bottom, 12) + 100 }]} accessibilityRole="button">
-          <LinearGradient colors={[C.night, '#2C1677', '#4A2BB8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[C.night, '#2C1677', '#273ABA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
           <GoldFace size={42} style={{ borderRadius: 14, shadowOpacity: 0 }}><Icon n="bolt" c={C.night} /></GoldFace>
           <View style={{ flex: 1 }}>
             <T v="bodyStrong" c={C.white}>Genius level</T>
@@ -359,11 +359,11 @@ export default function Play({ onProfile }: { onProfile: () => void }) {
 }
 
 function SpinButton({ state, detail, onPress, busy }: { state: 'ready' | 'locked' | 'genius'; detail: string; onPress: () => void; busy: boolean }) {
-  const colors: [string, string, string] = state === 'genius' ? ['#FFE7A8', C.gold, '#C4840F'] : state === 'locked' ? ['#D6CFE6', '#CFC8E2', '#C6BFDB'] : ['#8F72FF', C.primary, '#3D1FA8'];
+  const colors: [string, string, string] = state === 'genius' ? ['#FFE7A8', C.gold, '#C4840F'] : state === 'locked' ? ['#D6CFE6', '#CFC8E2', '#C6BFDB'] : ['#8F72FF', C.primary, '#192FA9'];
   const fg = state === 'genius' ? C.night : C.white;
   return (
     <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={state === 'locked' ? 'Free spins used up for today' : 'Spin the dial'}
-      style={({ pressed }) => ({ width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: state === 'locked' ? 'transparent' : state === 'genius' ? 'rgba(245,184,61,0.16)' : 'rgba(92,53,213,0.10)', transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+      style={({ pressed }) => ({ width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: state === 'locked' ? 'transparent' : state === 'genius' ? 'rgba(245,184,61,0.16)' : 'rgba(53,66,213,0.10)', transform: [{ scale: pressed ? 0.94 : 1 }] })}>
       <LinearGradient colors={colors} start={{ x: 0.3, y: 0.1 }} end={{ x: 0.8, y: 1 }}
         style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', shadowColor: state === 'genius' ? C.gold : C.primary, shadowOpacity: state === 'locked' ? 0 : 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 14 }, elevation: 8 }}>
         {state === 'locked' ? <Icon n="lock" c={C.white} s={22} /> : <T v="heading" c={fg} style={{ fontFamily: F.x, letterSpacing: 0.5 }}>{busy ? '···' : 'SPIN'}</T>}
@@ -376,10 +376,10 @@ function SpinButton({ state, detail, onPress, busy }: { state: 'ready' | 'locked
 /** Play wallet mark from Figma (streamline-plump-color:wallet). */
 const WalletIcon = () => (
   <Svg width={16} height={16} viewBox="0 0 16 16" accessible={false}>
-    <Path d="M1.14 13.315c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.072-.878.14-2.186.14-3.982s-.068-3.103-.14-3.981c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982Z" fill="#EEE8FC" />
+    <Path d="M1.14 13.315c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.072-.878.14-2.186.14-3.982s-.068-3.103-.14-3.981c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982Z" fill="#E9EAFE" />
     <Path d="M2.387 3.857c1.995-1.04 4.543-2.001 6.919-2.586.691-.17 1.405.086 1.764.7.258.44.573 1.044.905 1.834l-.029-.002c-.98-.068-2.492-.136-4.613-.136s-3.633.068-4.613.136a1.6 1.6 0 0 0-.333.054Zm7.301 6.517c.032.71.579 1.24 1.289 1.268.361.014.811.025 1.356.025s.995-.01 1.357-.025c.71-.028 1.257-.558 1.288-1.268.013-.289.022-.634.022-1.04s-.009-.752-.022-1.041c-.031-.71-.579-1.24-1.288-1.268a26 26 0 0 0-1.357-.025c-.545 0-.995.01-1.356.025-.71.028-1.257.558-1.289 1.268a17 17 0 0 0-.021 1.041c0 .407.008.752.021 1.04Z" fill="#FFFFFF" />
-    <Path d="M2.423 3.838C4.413 2.805 6.944 1.852 9.306 1.271c.691-.17 1.405.085 1.764.7.257.438.57 1.04.902 1.825M9.688 10.374c.032.71.579 1.24 1.289 1.268.361.014.811.025 1.356.025s.995-.01 1.357-.025c.71-.028 1.257-.558 1.288-1.268.013-.289.022-.634.022-1.04s-.009-.752-.022-1.041c-.031-.71-.579-1.24-1.288-1.268a26 26 0 0 0-1.357-.025c-.545 0-.995.01-1.356.025-.71.028-1.257.558-1.289 1.268a17 17 0 0 0-.021 1.041c0 .407.008.752.021 1.04Z" stroke="#5C35D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <Path d="M13.625 7.022a51 51 0 0 0-.098-1.67c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.036-.445.072-.999.098-1.671M12 9v.667" stroke="#5C35D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <Path d="M2.423 3.838C4.413 2.805 6.944 1.852 9.306 1.271c.691-.17 1.405.085 1.764.7.257.438.57 1.04.902 1.825M9.688 10.374c.032.71.579 1.24 1.289 1.268.361.014.811.025 1.356.025s.995-.01 1.357-.025c.71-.028 1.257-.558 1.288-1.268.013-.289.022-.634.022-1.04s-.009-.752-.022-1.041c-.031-.71-.579-1.24-1.288-1.268a26 26 0 0 0-1.357-.025c-.545 0-.995.01-1.356.025-.71.028-1.257.558-1.289 1.268a17 17 0 0 0-.021 1.041c0 .407.008.752.021 1.04Z" stroke="#3542D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <Path d="M13.625 7.022a51 51 0 0 0-.098-1.67c-.07-.85-.73-1.49-1.58-1.55-.98-.068-2.493-.136-4.614-.136s-3.633.068-4.613.136c-.85.059-1.511.699-1.58 1.55C1.067 6.23 1 7.537 1 9.333s.068 3.104.14 3.982c.069.85.73 1.49 1.58 1.549.98.068 2.492.136 4.613.136s3.634-.068 4.613-.136c.851-.059 1.512-.699 1.581-1.549.036-.445.072-.999.098-1.671M12 9v.667" stroke="#3542D5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </Svg>
 );
 

@@ -6,9 +6,10 @@ import { T } from '../ui';
 
 // Figma "00.1 · Onboarding — Rewarding intelligence" (node 212:6328): grey field, the
 // Investiq wordmark and tagline centred, and the friends illustration along the bottom edge.
-export const SPLASH_BRAND = '#3542D5'; // Brand/Primary in the Figma file
-const ART = require('../../assets/splash/friends.jpg');
-const ART_RATIO = 824 / 816; // exported height / width (the part that shows on a 408×892 frame)
+const ART = require('../../assets/splash/friends.webp');
+// The illustration box is 408×472 on the 408×892 frame, image "cover", with its bottom 60px off-screen.
+const BOX_RATIO = 472 / 408;
+const BOX_DROP = 60 / 408;
 
 export default function Splash({ onDone }: { onDone: () => void }) {
   const { width } = useWindowDimensions();
@@ -26,11 +27,11 @@ export default function Splash({ onDone }: { onDone: () => void }) {
   return (
     <View style={s.wrap}>
       <Animated.View style={[s.brand, { opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }]}>
-        <Logo h={28} color={SPLASH_BRAND} />
+        <Logo h={28} color={C.primary} />
         <T v="caption" c="#727272" style={s.tag}>Rewarding academic commitment</T>
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[s.art, { opacity: art, transform: [{ translateY: art.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
-        <Image source={ART} style={{ width: artW, height: artW * ART_RATIO }} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <Animated.View pointerEvents="none" style={[s.art, { bottom: -artW * BOX_DROP, opacity: art, transform: [{ translateY: art.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
+        <Image source={ART} style={{ width: artW, height: artW * BOX_RATIO }} resizeMode="cover" accessibilityIgnoresInvertColors />
       </Animated.View>
     </View>
   );

@@ -54,7 +54,7 @@ export default function LoginModal({ visible, onClose, onSignUp, onForgot }: { v
   if (!mounted) return null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(20,10,56,0.6)', opacity: anim }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(9,14,57,0.6)', opacity: anim }]}>
         <Pressable style={{ flex: 1 }} accessibilityLabel="Close login" onPress={onClose} />
       </Animated.View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.host} pointerEvents="box-none">
@@ -88,7 +88,7 @@ export default function LoginModal({ visible, onClose, onSignUp, onForgot }: { v
             {!!err && <T v="caption" c={C.danger} style={{ fontSize: 13, marginTop: -8 }}>{err}</T>}
             <View style={{ gap: 8 }}>
               <Pressable onPress={submit} disabled={!ready} accessibilityRole="button" accessibilityState={{ disabled: !ready }}
-                style={({ pressed }) => [s.cta, { backgroundColor: ready ? C.primary : '#D0C6F0', transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+                style={({ pressed }) => [s.cta, { backgroundColor: ready ? C.primary : '#C6C9F3', transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
                 <T v="heading" c={C.white}>{busy ? 'Logging in…' : 'Continue'}</T>
               </Pressable>
               <Pressable onPress={() => { haptic.tap(); onSignUp(); }} accessibilityRole="button" style={s.link}>

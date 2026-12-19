@@ -36,7 +36,7 @@ export const CoinStack = ({ size = 64, style, rotate }: P) => wrap(size, size, s
   </View>);
 
 /** Violet coupon ticket with a percent sign (or a label like "Free"). */
-export function Ticket({ size = 80, style, rotate = -14, label = '%', from = '#7B5BE8', to = '#5C35D5', edge = '#3B1E9E', ink = '#FFFFFF' }: P & { label?: string; from?: string; to?: string; edge?: string; ink?: string }) {
+export function Ticket({ size = 80, style, rotate = -14, label = '%', from = '#5B67ED', to = '#3542D5', edge = '#1B2C9F', ink = '#FFFFFF' }: P & { label?: string; from?: string; to?: string; edge?: string; ink?: string }) {
   const u = useUid();
   const w = 100, h = 66, r = 10, n = 9;
   const d = `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} V${h / 2 - n} A${n} ${n} 0 0 0 ${w} ${h / 2 + n} V${h - r} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${h / 2 + n} A${n} ${n} 0 0 0 0 ${h / 2 - n} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
@@ -57,7 +57,7 @@ export function Gem({ size = 72, style, rotate }: P) {
   const T1 = '25,12', T2 = '50,12', T3 = '75,12', G0 = '4,34', G1 = '34,34', G2 = '66,34', G3 = '96,34', C = '50,94';
   const facets: [string, string][] = [
     [`${T1} ${G0} ${G1}`, '#BFE6FF'], [`${T1} ${T2} ${G1}`, '#E6F6FF'], [`${T2} ${G1} ${G2}`, '#9ED6FF'], [`${T2} ${T3} ${G2}`, '#D7EEFF'], [`${T3} ${G2} ${G3}`, '#8EC5FF'],
-    [`${G0} ${G1} ${C}`, '#7FB6FF'], [`${G1} ${G2} ${C}`, '#A99CFF'], [`${G2} ${G3} ${C}`, '#7B5BE8'],
+    [`${G0} ${G1} ${C}`, '#7FB6FF'], [`${G1} ${G2} ${C}`, '#A99CFF'], [`${G2} ${G3} ${C}`, '#5B67ED'],
   ];
   return wrap(size, size, style, rotate,
     <Svg width={size} height={size} viewBox="0 0 100 100">
@@ -137,7 +137,7 @@ export function Laurel({ size = 40, color = '#E2A21A', flip, style }: P & { colo
 export function Books({ size = 110, style, rotate }: P) {
   return wrap(size, size * 0.9, style, rotate,
     <Svg width={size} height={size * 0.9} viewBox="0 0 120 108">
-      <Rect x="14" y="76" width="92" height="24" rx="6" fill="#3B1E9E" /><Rect x="14" y="72" width="92" height="24" rx="6" fill="#5C35D5" /><Rect x="20" y="78" width="80" height="6" rx="3" fill="#FFF8E7" />
+      <Rect x="14" y="76" width="92" height="24" rx="6" fill="#1B2C9F" /><Rect x="14" y="72" width="92" height="24" rx="6" fill="#3542D5" /><Rect x="20" y="78" width="80" height="6" rx="3" fill="#FFF8E7" />
       <Rect x="22" y="52" width="80" height="22" rx="6" fill="#C4561A" /><Rect x="22" y="48" width="80" height="22" rx="6" fill="#FF8A3D" /><Rect x="28" y="54" width="68" height="5" rx="2.5" fill="#FFF8E7" />
       <Rect x="18" y="30" width="84" height="20" rx="6" fill="#178A5B" /><Rect x="18" y="26" width="84" height="20" rx="6" fill="#2BC48A" /><Rect x="24" y="31" width="72" height="5" rx="2.5" fill="#FFF8E7" />
       <G transform="rotate(28 84 20)">

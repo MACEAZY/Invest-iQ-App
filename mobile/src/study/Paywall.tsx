@@ -53,7 +53,7 @@ export function usePaywall() {
   return (after?: () => void) =>
     sheet.open(
       <View>
-        <LinearGradient colors={['#2A1670', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, overflow: 'hidden' }}>
+        <LinearGradient colors={['#141F71', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, overflow: 'hidden' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><PremiumIcon s={13} /><T v="label" c={C.night} style={{ fontFamily: F.x }}>PRO</T></View>
             <T v="caption" c={C.soft}>{s.freeUploads > 0 ? `${s.freeUploads} free upload left` : 'Your free upload is used'}</T>
