@@ -72,6 +72,48 @@ async function signupFn<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+async function resetFn<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('auth-reset', { body });
+  if (error) {
+    let code = 'server';
+    let extra: Record<string, unknown> = {};
+    try {
+      const ctx = (error as unknown as { context?: Response }).context;
+      const j = ctx ? await ctx.json() : null;
+      if (j?.error) { code = j.error; extra = j; }
+    } catch {
+      code = 'network';
+    }
+    const e = new ApiError(code, error.message) as ApiError & { extra?: Record<string, unknown> };
+    e.extra = extra;
+    throw e;
+  }
+  return data as T;
+}
+
+/** Forget Password: phone → one-time code → new password. */
+export const reset = {
+  /** Sends the code. While no SMS provider is connected, the server returns it as testCode. */
+  send: async (phone: string) => {
+    const r = await resetFn<{ sent: boolean; resend_in: number; test_code?: string }>({ action: 'send', phone });
+    return { resendIn: r.resend_in, testCode: r.test_code };
+  },
+  verify: async (phone: string, code: string) =>
+    (await resetFn<{ reset_token: string }>({ action: 'verify', phone, code })).reset_token,
+  /** Sets the new password, then signs in with it. */
+  finish: async (phone: string, token: string, password: string) => {
+    await resetFn<{ ok: boolean }>({ action: 'reset', phone, reset_token: token, password });
+    await auth.signIn(phone, password);
+  },
+};
+
+// "Remember me": when off, the session is dropped the next time the app starts.
+const REMEMBER_KEY = 'investiq-remember';
+export const remember = {
+  set: (on: boolean) => AsyncStorage.setItem(REMEMBER_KEY, on ? '1' : '0').catch(() => {}),
+  get: async () => (await AsyncStorage.getItem(REMEMBER_KEY).catch(() => null)) !== '0',
+};
+
 export const auth = {
   phoneExists: async (phone: string) => (await signupFn<{ exists: boolean }>({ action: 'check', phone })).exists,
   signUp: async (phone: string, password: string, name: string) => {
@@ -159,5 +201,16 @@ export function friendly(e: unknown): string {
     weak_password: 'Use at least 6 characters.',
     bad_name: 'Use at least 3 characters.',
     not_authenticated: 'Please log in again.',
+    no_account: 'There’s no account with this number. Create one instead.',
+    wait: 'Please wait a moment before asking for another code.',
+    too_many_requests: 'Too many codes requested. Try again in an hour.',
+    sms_not_configured: 'We can’t send codes right now. Please try again later.',
+    bad_code: 'That code isn’t right. Check it and try again.',
+    code_expired: 'That code has expired. Ask for a new one.',
+    no_code: 'Ask for a new code.',
+    too_many_attempts: 'Too many wrong tries. Ask for a new code.',
+    bad_token: 'This reset link has expired. Start again.',
+    token_expired: 'This reset has expired. Start again.',
+    reset_failed: 'We couldn’t change your password. Please try again.',
   } as Record<string, string>)[code] ?? 'Something went wrong. Please try again.';
 }

@@ -7,7 +7,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ---
 
-## Current state (as of 2026-12-17)
+## Current state (as of 2026-12-19)
 
 **Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
 
@@ -26,6 +26,9 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ### Open decisions for the PM
 
+
+- [ ] SMS provider for codes: password reset shows a test code on screen until one is connected (`sandbox_otp`), and sign-up still accepts any 4 digits.
+
 - [ ] Payment and SMS providers: which ones (e.g. Paystack for money, Termii or Twilio for OTP)? Both are needed before real users.
 - [ ] Bonus spins from studying are capped at 3 a day on the server, because practice questions are still checked on the phone. Is 3 right?
 
@@ -41,6 +44,39 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-19 · App switched to the new brand blue; "Login Here" on Create Account
+
+- **Brand colour:** the app now uses the new primary #3542D5 and its family (lighter/darker blues, deep #141F71, night #090E39, tints), the same as the Figma variables. This covers buttons, links, tabs, gradients, banners and shadows. The colour change in Figma did not reach the app by itself; app colours live in `mobile/src/theme.ts`.
+- **Create Account, phone step (Figma 125:6384):** new "Already have an account? **Login Here**" link above Send OTP. It opens the login card.
+- **Splash:** uses the final friends illustration supplied by Israel.
+- **Onboarding slides:** now move to the next slide by themselves every 8 seconds, looping back to the first. A swipe restarts the timer; it pauses while the login card is open.
+- **Not changed yet:** the app icon image files are still the old purple artwork.
+- **Screens affected:** all screens (colour), Create Account, splash.
+
+### 2026-12-19 · New splash screen and onboarding slides (Figma "New User", 125:6233)
+
+- **Splash:** light grey screen with the Investiq wordmark, the line "Rewarding academic commitment", and the three-friends illustration along the bottom. It replaces the lavender splash.
+- **Onboarding:** three swipeable slides replace the photo slides: "Study. Learn. Earn Rewards", "Challenge Your Brain To Work" and "Free Spins Every Day". Each has a hand-drawn illustration on top and a dark rounded panel with the copy, a pager and a **Get Started** button.
+- **Get Started** (on every slide) opens the normal Create Account flow (phone number → OTP → password …).
+- **Login:** returning students still get the login card automatically. (A "Login Here" link on Create Account followed in the next update.)
+- **Screens affected:** splash and onboarding. Old onboarding photos removed from the app.
+
+### 2026-12-17 · Forget Password flow, and Remember Me on login
+
+- **Login card (Figma 178:5720):** adds a "Remember Me" checkbox (on by default) and a "Forget Password" link between the password field and Continue. When Remember Me is off, the student is signed out the next time the app opens.
+- **Forget Password (Figma 176:5457):** phone number → Enter OTP (4 circles, checked as soon as the 4th digit is in, resend after 30s) → Reset Password (new + re-enter, show/hide on the first) → signed in with the new password.
+- **Server:** new `auth-reset` function. The code is random, only its hash is stored, it expires in 10 minutes, and wrong tries are limited. The reset ticket works once.
+- **Test mode:** no SMS provider yet, so the code is shown on the OTP screen ("Test mode, no SMS yet"). Switch `sandbox_otp` off before launch.
+- **Screens affected:** login card, plus three new screens (Forget Password, Enter OTP, Reset Password).
+- **Decision raised:** the SMS provider (under Open decisions).
+
+### 2026-12-17 16:45 · Two branches: live and test; test accounts cleared
+
+- **Workflow:** each repo (app and website) now has only `main` (live) and `test` (test site). Changes go straight to `test`; when Israel says "merge", a pull request from `test` to `main` is opened for him to merge.
+- **Links:** live app https://investiq-app-xi.vercel.app, test app https://investiq-app-test.vercel.app, live site https://investiq.study, test site https://test.investiq.study.
+- **Backend:** all test accounts and their test money were deleted. The database starts empty, and the 30 trivia questions are kept.
+- **Decision raised:** live and test share one database. A separate test database (Supabase branching, paid) is worth it before real users.
 
 ### 2026-12-17 · Backend live on Supabase; the app now uses it
 

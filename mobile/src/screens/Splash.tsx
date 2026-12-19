@@ -1,38 +1,46 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { Logo, LogoMark } from '../brand';
-import { C } from '../theme';
+import { Animated, Easing, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Logo } from '../brand';
+import { C, F } from '../theme';
+import { T } from '../ui';
 
-// Figma "00.1 · Onboarding" splash (node 125:6234): lavender field, two oversized brain marks
-// (574px, rotated -75.64°, 4% opacity) bleeding off the top and bottom edges, and the 118×28
-// Investiq wordmark centred.
-const BRAIN = 574;
-const BOX = 698.425; // rotated bounding box in the design; the marks are centred in it
-const Brain = ({ left, top }: { left: number; top: number }) => (
-  <View pointerEvents="none" style={[s.mark, { left: left + (BOX - BRAIN) / 2, top: top + (BOX - BRAIN) / 2 }]}>
-    <LogoMark s={BRAIN} color={C.primary} />
-  </View>
-);
+// Figma "00.1 · Onboarding — Rewarding intelligence" (node 212:6328): grey field, the
+// Investiq wordmark and tagline centred, and the friends illustration along the bottom edge.
+const ART = require('../../assets/splash/friends.webp');
+// The illustration box is 408×472 on the 408×892 frame, image "cover", with its bottom 60px off-screen.
+const BOX_RATIO = 472 / 408;
+const BOX_DROP = 60 / 408;
 
 export default function Splash({ onDone }: { onDone: () => void }) {
-  const a = useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
+  const logo = useRef(new Animated.Value(0)).current;
+  const art = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(a, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-    const t = setTimeout(onDone, 1700);
+    Animated.parallel([
+      Animated.timing(logo, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(art, { toValue: 1, duration: 800, delay: 150, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]).start();
+    const t = setTimeout(onDone, 1900);
     return () => clearTimeout(t);
-  }, [a, onDone]);
+  }, [logo, art, onDone]);
+  const artW = Math.min(width, 520);
   return (
     <View style={s.wrap}>
-      <Brain left={-156.21} top={-232} />
-      <Brain left={-70} top={522} />
-      <Animated.View style={{ opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }}>
-        <Logo h={28} />
+      <Animated.View style={[s.brand, { opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }]}>
+        <Logo h={28} color={C.primary} />
+        <T v="caption" c="#727272" style={s.tag}>Rewarding academic commitment</T>
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={[s.art, { bottom: -artW * BOX_DROP, opacity: art, transform: [{ translateY: art.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
+        <Image source={ART} style={{ width: artW, height: artW * BOX_RATIO }} resizeMode="cover" accessibilityIgnoresInvertColors />
       </Animated.View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  mark: { position: 'absolute', width: BRAIN, height: BRAIN, opacity: 0.04, transform: [{ rotate: '-75.64deg' }] },
+  wrap: { flex: 1, backgroundColor: C.fill, alignItems: 'center', overflow: 'hidden' },
+  // Design: wordmark top at 376 on a 892 frame ≈ 42%
+  brand: { position: 'absolute', top: '42%', alignItems: 'center', gap: 8 },
+  tag: { fontFamily: F.r, fontSize: 12, lineHeight: 18 },
+  art: { position: 'absolute', bottom: 0, alignItems: 'center' },
 });

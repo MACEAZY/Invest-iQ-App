@@ -82,7 +82,7 @@ export function CourseEditor({ courses, setCourses, dept }: { courses: Course[];
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line },
   codeBox: { width: 46, height: 46, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
-  add: { gap: 8, padding: 16, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#CFC7F5', backgroundColor: C.bg },
+  add: { gap: 8, padding: 16, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C4CBF7', backgroundColor: C.bg },
   sugg: { borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, overflow: 'hidden' },
   suggRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
 });

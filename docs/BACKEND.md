@@ -3,7 +3,7 @@
 The app's server is the Supabase project **wsktoyatskfgoimgchyf** (organisation Maceazy Technologies, region eu-west-1). Every rule that touches money runs in the database. The app only calls the functions below and shows what they return.
 
 - Database migrations: [`supabase/migrations/`](../supabase/migrations/), in the order they were applied.
-- Edge function: [`supabase/functions/auth-signup/`](../supabase/functions/auth-signup/index.ts).
+- Edge functions: [`auth-signup`](../supabase/functions/auth-signup/index.ts) and [`auth-reset`](../supabase/functions/auth-reset/index.ts).
 - App client: [`mobile/src/api.ts`](../mobile/src/api.ts). The URL and publishable key in it are public by design. Access is controlled by row-level security and function permissions.
 
 ## Switches (table `app_config`)
@@ -11,6 +11,7 @@ The app's server is the Supabase project **wsktoyatskfgoimgchyf** (organisation 
 | Key | Now | Meaning |
 | --- | --- | --- |
 | `sandbox_payments` | **true** | Top-ups are credited **without a real payment** (test money). Set to `false` before any real money is involved. |
+| `sandbox_otp` | **true** | No SMS provider yet: the password-reset code is sent back to the app and shown as a test code. Set to `false` (and connect SMS) before launch, or anyone with a phone number could reset that account. |
 | `rules` | see below | The game numbers. Change them here, not in the app. |
 
 `rules`: 4 free spins a day, ₦50 a paid spin, ₦200 a right answer, ₦1,500 daily spin cap, Genius stake ₦1,000 (₦800 on a 7-day study streak), Genius win ₦1,500, ₦1,000 minimum withdrawal, 16 seconds to answer from the moment a spin starts (the dial animation plus the 8-second timer and a margin for slow networks), at most 3 bonus spins a day from studying.
@@ -22,6 +23,17 @@ The app has its own copy of these numbers (`mobile/src/data.ts`) for labels only
 - Sign-up goes through the `auth-signup` edge function: `check` (is this phone taken?) and `create`.
 - OTP is still simulated: any 4 digits pass. No SMS provider is connected yet.
 - Accounts are keyed to a placeholder email built from the phone number (`2348012345678@phone.investiq.study`), and login uses phone + password. When an SMS provider is added, switch to Supabase phone auth.
+
+## Forget Password (edge function `auth-reset`)
+
+- `send {phone}`: makes a random 4-digit code (only its hash is stored), valid for 10 minutes. You can resend after 30 seconds, at most 5 times an hour. Gives `no_account` if the number isn't registered.
+- `verify {phone, code}`: allows 5 tries, then gives a one-time reset ticket valid for 15 minutes.
+- `reset {phone, reset_token, password}`: sets the new password. The ticket works once, and the app then signs in with the new password.
+- Table `password_resets` is server-only.
+
+## Remember me
+
+When it's unticked at login, the app signs the student out the next time it starts.
 
 ## Functions the app calls (signed-in users only)
 

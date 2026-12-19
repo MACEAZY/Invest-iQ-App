@@ -38,7 +38,7 @@ export default function History({ onProfile }: { onProfile: () => void }) {
         <T v="title" style={{ flex: 1 }}>Wallet History</T>
         <Pressable onPress={onProfile} accessibilityLabel="Profile" style={st.me}><Avatar i={s.photo ?? s.avatar} size={42} /></Pressable>
       </View>
-      <LinearGradient colors={[C.night, '#2B1778']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.sum}>
+      <LinearGradient colors={[C.night, '#122179']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.sum}>
         <View style={st.decor} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <View>

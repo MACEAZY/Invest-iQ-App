@@ -6,11 +6,11 @@ export const C = {
   ink2: '#6F687E',
   ink3: '#A39DB2',
   line: '#ECE9F3',
-  primary: '#5C35D5',
-  primary2: '#7B5BE8',
-  soft: '#EEE8FC',
-  deep: '#2A1670',
-  night: '#140A38',
+  primary: '#3542D5',
+  primary2: '#5B67ED',
+  soft: '#E9EAFE',
+  deep: '#141F71',
+  night: '#090E39',
   gold: '#F5B83D',
   gold2: '#FFD77A',
   goldSoft: '#FFF4DC',
@@ -20,7 +20,7 @@ export const C = {
   dangerSoft: '#FDECEC',
   white: '#FFFFFF',
   fill: '#F2F2F7', // Backgrounds (grouped)/tertiary — the pill phone field
-  lav: '#CFC7F5', // body copy on night backgrounds (onboarding)
+  lav: '#C4CBF7', // body copy on night backgrounds (onboarding)
 };
 
 export const F = {

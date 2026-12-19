@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { api, auth, prettyPhone, ServerState, supabase } from './api';
+import { api, auth, prettyPhone, remember, ServerState, supabase } from './api';
 
 export type HistType = 'win' | 'gwin' | 'deposit' | 'withdraw' | 'loss' | 'refund';
 export type Hist = { t: HistType; ti: string; sub: string; a: number; ts: number; st?: string };
@@ -136,7 +136,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
-        const session = await auth.session();
+        let session = await auth.session();
+        if (session && !(await remember.get())) { await auth.signOut().catch(() => {}); session = null; }
         const local = raw ? (JSON.parse(raw) as Partial<State>) : {};
         setS((p) => ({ ...p, ...local, authed: !!session }));
         if (session) await sync().catch(() => {});

@@ -202,7 +202,7 @@ export function Input({ title, hint, error, disabled, left, right, onRight, phon
   const reveal = useContext(RevealCtx);
   const bad = !!error;
   const H = small ? 44 : 52, R = small ? 12 : 16, isz = small ? 20 : 22;
-  const ring = bad ? 'rgba(229,72,77,0.12)' : focus ? 'rgba(92,53,213,0.14)' : 'transparent';
+  const ring = bad ? 'rgba(229,72,77,0.12)' : focus ? 'rgba(53,66,213,0.14)' : 'transparent';
   const border = bad ? C.danger : focus ? C.primary : C.line;
   const box = (
     <View style={{ borderRadius: R + 4, borderWidth: 4, borderColor: ring, margin: -4 }}>
@@ -374,7 +374,7 @@ export function Overlays({ children }: { children: React.ReactNode }) {
         {children}
         {visible && (
           <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-            <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(20,10,56,0.5)', opacity: anim }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(9,14,57,0.5)', opacity: anim }]}>
               <Pressable style={{ flex: 1 }} accessibilityLabel="Close" onPress={() => !opts.current.locked && close()} />
             </Animated.View>
             <Animated.View

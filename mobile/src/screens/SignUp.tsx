@@ -21,7 +21,7 @@ const SUB = '#727272';
 const short = (u: string) => u.replace(/\s*\(.*\)$/, '');
 
 // ---------- shared pieces
-function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
+export function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
     <View style={s.appBar}>
       <View style={s.barSide}>
@@ -37,7 +37,7 @@ function AppBar({ title, onBack }: { title: string; onBack?: () => void }) {
   );
 }
 
-function Heading({ title, sub }: { title: string; sub: string }) {
+export function Heading({ title, sub }: { title: string; sub: string }) {
   return (
     <View style={{ gap: 6 }}>
       <T v="display">{title}</T>
@@ -142,7 +142,7 @@ function Creating({ subtitle, onDone }: { subtitle: string; onDone: () => void }
     return () => { loop.stop(); timers.forEach(clearTimeout); clearTimeout(fin); };
   }, [spin, onDone]);
   return (
-    <LinearGradient colors={['#291770', C.night]} style={{ flex: 1, paddingHorizontal: 40, justifyContent: 'center' }}>
+    <LinearGradient colors={['#122071', C.night]} style={{ flex: 1, paddingHorizontal: 40, justifyContent: 'center' }}>
       <StatusBar style="light" />
       <View style={{ alignItems: 'center', gap: 18 }}>
         <View style={s.halo}>
@@ -151,7 +151,7 @@ function Creating({ subtitle, onDone }: { subtitle: string; onDone: () => void }
           </Animated.View>
         </View>
         <T v="title" c={C.white} style={{ fontSize: 24, lineHeight: 32 }}>Setting Up Account</T>
-        <T v="body" c="#CFC7F5" style={{ textAlign: 'center', marginTop: -8 }}>{subtitle}</T>
+        <T v="body" c="#C4CBF7" style={{ textAlign: 'center', marginTop: -8 }}>{subtitle}</T>
         <View style={s.check} accessibilityLiveRegion="polite">
           {SETUP_STEPS.map((l, i) => {
             const ok = i < done, now = i === done;
@@ -166,7 +166,7 @@ function Creating({ subtitle, onDone }: { subtitle: string; onDone: () => void }
           })}
         </View>
       </View>
-      <T v="caption" c="#CFC7F5" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 40, textAlign: 'center' }}>This only takes a few seconds</T>
+      <T v="caption" c="#C4CBF7" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 40, textAlign: 'center' }}>This only takes a few seconds</T>
     </LinearGradient>
   );
 }
@@ -399,7 +399,7 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
   }
 
   return (
-    <LinearGradient colors={['#F1EDFF', '#F1EDFF', C.white]} locations={[0, 0.33, 1]} style={{ flex: 1 }}>
+    <LinearGradient colors={['#EDEEFF', '#EDEEFF', C.white]} locations={[0, 0.33, 1]} style={{ flex: 1 }}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ paddingTop: insets.top }}>
@@ -409,6 +409,12 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
           {body}
           {!!err && <T v="caption" c={C.danger} style={{ fontSize: 13 }}>{err}</T>}
         </KeyboardScroll>
+        {step === 'phone' && mode === 'signup' && (
+          // Figma 125:6384 "I already have an account button": opens the login card
+          <Pressable onPress={() => { haptic.tap(); onExit(); }} accessibilityRole="button" accessibilityLabel="Already have an account? Login here" style={s.haveAccount}>
+            <T v="label" c={C.ink2} style={s.haveText}>Already have an account? <T v="label" c={C.primary} style={s.haveText}>Login Here</T></T>
+          </Pressable>
+        )}
         {cta && (
           <View style={[s.footer, { paddingBottom: kbOpen ? 10 : Math.max(insets.bottom, 12) + 10 }]}>
             <Btn label={cta.label} onPress={cta.on} disabled={!cta.ok} />
@@ -421,6 +427,8 @@ export default function SignUp({ mode = 'signup', onExit }: { mode?: 'signup' | 
 }
 
 const s = StyleSheet.create({
+  haveAccount: { height: 56, marginHorizontal: 24, alignItems: 'center', justifyContent: 'center' },
+  haveText: { fontFamily: F.s, fontSize: 14, lineHeight: 24 },
   appBar: { height: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 },
   barSide: { width: 44, height: 44 },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
