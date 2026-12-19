@@ -6,7 +6,7 @@ import { useNav } from '../nav';
 import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Icon, IconName, T, TAB_SPACE } from '../ui';
-import { TEMPLATES } from './content';
+import { processing, view } from './deckData';
 import { usePaywall } from './Paywall';
 
 const fmtDay = (ts: number) => new Date(ts).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -76,14 +76,15 @@ export default function CourseNotes() {
               <Pressable onPress={() => upload(g.code)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Add notes to ${g.code}`}><T style={st.add}>Add</T></Pressable>
             </View>
             {g.decks.map((d) => {
-              const tpl = TEMPLATES[d.tpl];
+              const tpl = view(d);
+              const wip = processing(d);
               const ic: IconName = d.kind === 'photos' ? 'camera' : d.kind === 'slides' ? 'slides' : 'file';
               return (
                 <Pressable key={d.id} onPress={() => nav.push({ name: 'deck', id: d.id })} style={st.card} accessibilityRole="button">
                   <View style={[st.tile, { backgroundColor: C.soft }]}><Icon n={ic} c={C.primary} s={20} /></View>
                   <View style={{ flex: 1 }}>
                     <T style={st.rowTitle} numberOfLines={1}>{d.fileName}</T>
-                    <T style={st.rowSub} numberOfLines={1}>{tpl.topics.length} topics · {d.attempts ? `${d.attempts} practice${d.attempts > 1 ? 's' : ''}${d.best != null ? ` · best ${d.best}%` : ''}` : 'not practised yet'}</T>
+                    <T style={st.rowSub} numberOfLines={1}>{wip ? 'AI is reading these notes…' : d.status === 'failed' ? 'Couldn’t be read · open to retry' : `${d.remote && !d.topics ? `${d.questions ?? 0} questions` : `${tpl.topics.length} topics`} · `}{wip || d.status === 'failed' ? '' : d.attempts ? `${d.attempts} practice${d.attempts > 1 ? 's' : ''}${d.best != null ? ` · best ${d.best}%` : ''}` : 'not practised yet'}</T>
                   </View>
                   {d.unreadable.length > 0 ? <Icon n="alert" c={C.danger} s={18} /> : <Icon n="chevBig" c={C.ink3} s={16} />}
                 </Pressable>

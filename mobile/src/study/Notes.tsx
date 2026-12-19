@@ -5,7 +5,7 @@ import { useNav } from '../nav';
 import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Btn, Icon, T } from '../ui';
-import { TEMPLATES } from './content';
+import { useDeckDetail, view } from './deckData';
 import { useClearerCopy } from './Deck';
 
 /** Shows the student's own pages. Photos show the actual photo; PDFs/slides show the page the AI read. */
@@ -14,12 +14,17 @@ export default function Notes({ id, page }: { id: string; page: number }) {
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const clearer = useClearerCopy();
-  const d = s.decks.find((x) => x.id === id)!;
-  const tpl = TEMPLATES[d.tpl];
+  const found = s.decks.find((x) => x.id === id);
+  useDeckDetail(found);
   const [w, setW] = useState(0);
   const [h, setH] = useState(0);
   const [cur, setCur] = useState(page);
   const list = useRef<FlatList>(null);
+  if (!found) return null;
+  const d = found;
+  const tpl = view(d);
+  const pageCount = tpl.pages.length;
+  const start = Math.min(Math.max(page, 0), Math.max(pageCount - 1, 0));
   const slide = d.kind === 'slides';
 
   return (
@@ -33,19 +38,19 @@ export default function Notes({ id, page }: { id: string; page: number }) {
         <View style={st.ib} />
       </View>
       <View style={{ flex: 1 }} onLayout={(e) => { setW(e.nativeEvent.layout.width); setH(e.nativeEvent.layout.height); }}>
-      {w > 0 && h > 0 && (
+      {w > 0 && h > 0 && pageCount > 0 && (
         <FlatList
           ref={list}
           data={tpl.pages}
           horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-          initialScrollIndex={page}
+          initialScrollIndex={start}
           getItemLayout={(_, i) => ({ length: w, offset: w * i, index: i })}
           keyExtractor={(_, i) => String(i)}
           onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / w))}
           renderItem={({ item, index }) => {
             const unreadable = d.unreadable.includes(index);
             const photo = d.photos?.length ? d.photos[index % d.photos.length] : null;
-            const focus = index === page;
+            const focus = index === start;
             return (
               <View style={{ width: w, height: h, padding: 20, paddingTop: 8 }}>
                 {focus && <View style={st.flag}><Icon n="sparkle" c={C.night} s={14} /><T v="caption" c={C.night} style={{ fontFamily: F.b }}>Relevant to your question</T></View>}

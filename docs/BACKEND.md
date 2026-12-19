@@ -61,11 +61,24 @@ Server-only, for the future payment webhooks: `record_top_up` (idempotent on the
 - Trivia answers live in `trivia_questions`, which the app can't read. The answer is revealed only after the student answers.
 - Users can't write to wallets, the ledger, rounds, or the server-owned profile fields (Pro, streak, bonus spins, stats).
 
+## Study AI (Claude)
+
+- **Model and limits** live in `app_config.ai` (model `claude-haiku-5-5`, per-tier daily limits, `daily_budget_usd` = 2, `enabled` off switch, file limits). Change them there; no redeploy.
+- **Key:** `ANTHROPIC_API_KEY` is an Edge Function secret. It never reaches the app.
+- **Edge functions:**
+  - `study` (login required): `create` (checks type, size and quota, makes the deck, returns signed upload URLs), `finish` (checks the uploaded bytes, queues reading), `delete`, `tutor`, `guide`, `more`.
+  - `study-worker` (no login; takes no input, only runs queued jobs): read → outline → questions (one topic per run) → flashcards. pg_cron calls it every minute while jobs wait. Free plan limit is 150 s per run, so each step is short.
+  - Shared code: `_shared/claude.ts` (the only Claude caller: retries, timeouts, JSON schema output, cost logging) and `_shared/study.ts` (prompts, schemas, output checks, Word/PowerPoint/text readers).
+- **Tables (server-only):** `deck_pages`, `deck_topics`, `deck_chunks` (full-text search; room for vectors later), `deck_questions` + `deck_answers` (answers never leave the server), `flashcards`, `study_guides`, `tutor_threads`/`tutor_messages`, `practice_sessions`/`practice_responses`, `study_reward_log`, `ai_jobs`, `ai_usage`, `ai_quota`. Storage bucket `notes` is private (paths `{user}/{deck}/…`).
+- **Functions the app calls:** `list_decks`, `get_deck`, `start_practice` (no answers), `answer_practice` (checks one answer, then reveals it), `finish_practice` (rewards once, audit row), `get_flashcards`, `get_guide`, `my_ai_allowance`.
+- **Rewards:** only first tries at mcq / true-false / fill-in count, through the same rules as before (1 spin per 5 correct, streak bonus, 3 a day). Claude never touches money.
+- **Prompt injection:** notes always go in as documents or search results with a system rule that they are material, not instructions; outputs must match a schema and are checked before saving.
+- **Before merge:** revoke `claim_practice_rewards` from the app once the new build is live (it still trusts phone counts).
+
 ## Not on the server yet
 
 - **Payments:** top-ups are sandbox money. Real top-ups need a provider (e.g. Paystack) whose webhook calls `record_top_up`.
 - **Payouts:** withdrawals are recorded as `pending`, and nobody pays them out yet.
-- **Study AI:** note reading and practice questions are still the sample sets on the phone. So `claim_practice_rewards` trusts the counts it is sent, within its caps.
 - **Pro:** the paywall still sets Pro on the phone only.
 - **Profile photo:** it stays on the phone.
 - **Notifications:** none yet.

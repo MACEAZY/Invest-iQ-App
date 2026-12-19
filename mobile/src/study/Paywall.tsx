@@ -34,7 +34,7 @@ export function PremiumIcon({ s = 16 }: { s?: number }) {
 export function PremiumNote({ style }: { style?: StyleProp<ViewStyle> }) {
   const { s } = useStore();
   const paywall = usePaywall();
-  const msg = s.pro ? 'Pro · unlimited uploads' : s.freeUploads > 0 ? `${s.freeUploads} free upload${s.freeUploads > 1 ? 's' : ''} left · ` : 'No free uploads left · ';
+  const msg = s.pro ? 'Pro · unlimited uploads' : s.freeUploads > 0 ? `${s.freeUploads} free upload${s.freeUploads > 1 ? 's' : ''} left today · ` : 'No free uploads left today · ';
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, backgroundColor: '#F8EEDC' }, style]}>
       <PremiumIcon s={18} />
@@ -56,7 +56,7 @@ export function usePaywall() {
         <LinearGradient colors={['#141F71', C.night]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, overflow: 'hidden' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><PremiumIcon s={13} /><T v="label" c={C.night} style={{ fontFamily: F.x }}>PRO</T></View>
-            <T v="caption" c={C.soft}>{s.freeUploads > 0 ? `${s.freeUploads} free upload left` : 'Your free upload is used'}</T>
+            <T v="caption" c={C.soft}>{s.freeUploads > 0 ? `${s.freeUploads} free upload${s.freeUploads > 1 ? 's' : ''} left today` : 'Today’s free uploads are used'}</T>
           </View>
           <T v="title" c={C.white} style={{ marginTop: 12, fontSize: 24, lineHeight: 30 }}>Turn every lecture into practice</T>
           <T v="body" c="#CFC6F5" style={{ marginTop: 6 }}>Upload notes for all your courses and see exactly what to revise before exams.</T>

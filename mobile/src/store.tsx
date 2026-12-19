@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { api, auth, prettyPhone, remember, ServerState, supabase } from './api';
+import { api, auth, prettyPhone, remember, ServerDeck, ServerState, study, supabase } from './api';
 
 export type HistType = 'win' | 'gwin' | 'deposit' | 'withdraw' | 'loss' | 'refund';
 export type Hist = { t: HistType; ti: string; sub: string; a: number; ts: number; st?: string };
@@ -8,10 +8,32 @@ export type Genius = { id: string; res: (0 | 1)[]; stake: number } | null;
 export type Bank = { id: string; bank: string; last4: string; name: string } | null;
 
 export type Acad = { uni: string; dept: string; level: string; sem: string; courses: { code: string; title: string; custom?: boolean }[] };
+/** A set of notes. Sample decks (tpl) live on the phone; real uploads (remote) live on the server. */
 export type Deck = {
-  id: string; code: string; title: string; kind: 'pdf' | 'slides' | 'photos'; fileName: string;
-  tpl: string; matched: boolean; photos?: string[]; unreadable: number[]; createdAt: number; attempts: number; best: number | null;
+  id: string; code: string; title: string; kind: 'pdf' | 'slides' | 'photos' | 'docx' | 'txt'; fileName: string;
+  tpl?: string; matched?: boolean; photos?: string[]; unreadable: number[]; createdAt: number; attempts: number; best: number | null;
+  // real uploads only
+  remote?: boolean;
+  status?: ServerDeck['status'];
+  error?: string | null;
+  pageCount?: number;
+  questions?: number;
+  cards?: number;
+  topics?: { name: string; pages: number[]; summary?: string | null }[]; // pages are 1-based
+  pages?: { title: string; text: string; legible: boolean }[];
 };
+
+/** Server deck row -> app deck, keeping what the phone already loaded (pages, topics, photos). */
+export function fromServerDeck(r: ServerDeck, prev?: Deck): Deck {
+  return {
+    ...prev,
+    id: r.id, code: r.code, title: r.title ?? prev?.title ?? '', kind: r.kind, fileName: r.fileName ?? prev?.fileName ?? 'Notes',
+    remote: true, status: r.status, error: r.error, pageCount: r.pageCount ?? undefined,
+    unreadable: (r.unreadable ?? []).map((n) => n - 1), // the app counts pages from 0
+    questions: r.questions, cards: r.cards, attempts: r.attempts, best: r.best,
+    createdAt: new Date(r.createdAt).getTime(),
+  };
+}
 export type Review = { id: string; deckId: string; code: string; topic: string; dueAt: number; status: 'scheduled' | 'passed' | 'again' };
 export type Streak = { count: number; last: string | null; day: string | null; todayAnswers: number };
 
@@ -37,7 +59,7 @@ export type State = {
   acad?: Acad;
   pro: boolean;
   bannerLater?: Record<string, string>; // banner id -> day it was put off with "Do this later"
-  freeUploads: number;
+  freeUploads: number; // uploads left today, from the server
   decks: Deck[];
   reviews: Review[];
   streak: Streak;
@@ -65,7 +87,7 @@ const seed = (): State => ({
   sandbox: false,
   synced: false,
   pro: false,
-  freeUploads: 1,
+  freeUploads: 3,
   decks: [],
   reviews: [],
   streak: { count: 0, last: null, day: null, todayAnswers: 0 },
@@ -125,8 +147,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (syncing.current) return syncing.current;
     syncing.current = (async () => {
       try {
-        const [st, hist] = await Promise.all([api.state(), api.history(100)]);
-        setS((p) => ({ ...fromServer(p, st), hist: hist.map((h) => ({ ...h, st: h.st ?? undefined })) }));
+        const [st, hist, decks, allow] = await Promise.all([api.state(), api.history(100), study.decks().catch(() => null), study.allowance().catch(() => null)]);
+        setS((p) => ({
+          ...fromServer(p, st),
+          hist: hist.map((h) => ({ ...h, st: h.st ?? undefined })),
+          freeUploads: allow ? allow.left.upload : p.freeUploads, // uploads left today (the server enforces it)
+          // server decks replace the phone's copies; sample decks stay
+          decks: decks ? [...decks.map((r) => fromServerDeck(r, p.decks.find((d) => d.id === r.id))), ...p.decks.filter((d) => !d.remote)] : p.decks,
+        }));
       } finally {
         syncing.current = null;
       }

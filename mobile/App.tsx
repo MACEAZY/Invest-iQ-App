@@ -20,6 +20,9 @@ import Deck from './src/study/Deck';
 import StudyHome from './src/study/Home';
 import Notes from './src/study/Notes';
 import Practice from './src/study/Practice';
+import Flashcards from './src/study/Flashcards';
+import Guide from './src/study/Guide';
+import Tutor from './src/study/Tutor';
 import Review from './src/study/Review';
 import Upload from './src/study/Upload';
 import AllCourses from './src/study/AllCourses';
@@ -31,7 +34,10 @@ function Screen({ r }: { r: Route }) {
   switch (r.name) {
     case 'upload': return <Upload code={r.code} kind={r.kind} />;
     case 'deck': return <Deck id={r.id} />;
-    case 'practice': return <Practice id={r.id} />;
+    case 'practice': return <Practice id={r.id} topic={r.topic} reviewId={r.reviewId} />;
+    case 'cards': return <Flashcards id={r.id} />;
+    case 'guide': return <Guide id={r.id} />;
+    case 'tutor': return <Tutor id={r.id} />;
     case 'notes': return <Notes id={r.id} page={r.page} />;
     case 'review': return <Review id={r.id} />;
     case 'courses': return <Courses />;

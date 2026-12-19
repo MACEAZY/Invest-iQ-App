@@ -225,7 +225,7 @@ export function Banner({ id, later }: { id: BannerId; later?: () => void }) {
             <Pill icon="sparkle" text="AI practice" />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <PremiumIcon s={13} />
-              <T v="caption" c={s.pro ? C.success : C.ink2} style={{ fontFamily: F.b }}>{s.pro ? 'Pro · unlimited' : `${s.freeUploads} free upload`}</T>
+              <T v="caption" c={s.pro ? C.success : C.ink2} style={{ fontFamily: F.b }}>{s.pro ? 'Pro · unlimited' : `${s.freeUploads} free today`}</T>
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

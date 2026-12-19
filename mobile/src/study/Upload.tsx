@@ -3,62 +3,37 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNav } from '../nav';
 import { haptic } from '../sound';
-import { useStore } from '../store';
-import { C, F } from '../theme';
+import { friendly, study } from '../api';
+import { Deck, useStore } from '../store';
+import { C } from '../theme';
 import { Btn, Icon, IconName, T, useToast } from '../ui';
-import { analyse, Kind, pickNotes, Picked } from './ai';
-import { TEMPLATES, templateFor } from './content';
+import { Kind, pickNotes, Picked } from './ai';
 import { PremiumNote } from './Paywall';
 
 const KINDS: [Kind, IconName, string, string][] = [
-  ['pdf', 'file', 'PDF', 'Lecture notes or handouts'],
-  ['slides', 'slides', 'Slides', 'PowerPoint or PDF slides'],
+  ['pdf', 'file', 'Document', 'PDF, Word or text file'],
+  ['slides', 'slides', 'Slides', 'PowerPoint (.pptx) or PDF'],
   ['photos', 'camera', 'Photos', 'Pictures of your notebook'],
 ];
 
-function Processing({ picked, code, onDone }: { picked: Picked; code: string; onDone: () => void }) {
-  const tpl = templateFor(code).tpl;
-  const steps = [
-    `Reading ${tpl.pages.length} ${picked.kind === 'slides' ? 'slides' : 'pages'}`,
-    `Finding topics — ${tpl.topics.length} found`,
-    picked.kind === 'photos' ? 'Checking every page is readable' : 'Linking questions to your pages',
-    `Writing ${tpl.questions.length} practice questions`,
-  ];
-  const [i, setI] = useState(0);
+/** Shown while the file goes up. Reading it happens on the server; the deck screen shows that progress. */
+function Uploading({ picked, done, total }: { picked: Picked; done: number; total: number }) {
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 1400, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
-    const id = setInterval(() => setI((x) => {
-      if (x >= steps.length - 1) { clearInterval(id); setTimeout(onDone, 700); return steps.length; }
-      haptic.tick();
-      return x + 1;
-    }), 1000);
-    return () => { clearInterval(id); loop.stop(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => loop.stop();
+  }, [spin]);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 24 }}>
       <View style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={[st.orbit, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]} />
-        <View style={st.core}><Icon n="sparkle" c={C.white} s={34} /></View>
+        <View style={st.core}><Icon n="upload" c={C.white} s={34} /></View>
       </View>
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <T v="title" style={{ textAlign: 'center' }}>Reading your notes…</T>
+        <T v="title" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">Uploading your notes…</T>
         <T v="body" c={C.ink2} style={{ textAlign: 'center' }} numberOfLines={1}>{picked.fileName}</T>
-      </View>
-      <View style={{ alignSelf: 'stretch', gap: 10 }}>
-        {steps.map((t, k) => {
-          const done = k < i, active = k === i;
-          return (
-            <View key={t} style={[st.step, active && { borderColor: C.primary }]}>
-              <View style={[st.dot, done && { backgroundColor: C.success, borderColor: C.success }, active && { borderColor: C.primary }]}>
-                {done && <Icon n="check" c={C.white} s={13} w={3} />}
-              </View>
-              <T v="bodyStrong" c={done || active ? C.ink : C.ink3}>{t}</T>
-            </View>
-          );
-        })}
+        {total > 1 && <T v="caption" c={C.ink3}>{done} of {total} uploaded</T>}
       </View>
     </View>
   );
@@ -78,21 +53,32 @@ export default function Upload({ code: code0, kind: kind0 }: { code?: string; ki
   const choose = async () => {
     try {
       const p = await pickNotes(kind);
-      if (p) { haptic.tap(); setPicked(p); }
+      if (p) { haptic.tap(); send(p); }
     } catch {
       toast('Could not open your files');
     }
   };
 
-  const finish = () => {
-    if (!picked || !course) return;
-    const deck = analyse(course.code, course.title, picked);
-    set((p) => ({ ...p, decks: [deck, ...p.decks], freeUploads: p.pro ? p.freeUploads : Math.max(0, p.freeUploads - 1) }));
-    haptic.win();
-    nav.replace({ name: 'deck', id: deck.id });
+  const [prog, setProg] = useState<[number, number]>([0, 1]);
+  const send = async (p: Picked) => {
+    if (!course) return;
+    setPicked(p);
+    try {
+      const id = await study.upload({ code: course.code, title: course.title, kind: p.kind, files: p.files }, (a, b) => setProg([a, b]));
+      const deck: Deck = {
+        id, code: course.code, title: course.title, kind: p.kind, fileName: p.fileName, photos: p.photos, unreadable: [],
+        createdAt: Date.now(), attempts: 0, best: null, remote: true, status: 'queued',
+      };
+      set((x) => ({ ...x, decks: [deck, ...x.decks.filter((d) => d.id !== id)], freeUploads: Math.max(0, x.freeUploads - 1) }));
+      haptic.win();
+      nav.replace({ name: 'deck', id });
+    } catch (e) {
+      setPicked(null);
+      toast(friendly(e));
+    }
   };
 
-  if (picked && course) return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><Processing picked={picked} code={course.code} onDone={finish} /></View>;
+  if (picked && course) return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}><Uploading picked={picked} done={prog[0]} total={prog[1]} /></View>;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
@@ -127,12 +113,10 @@ export default function Upload({ code: code0, kind: kind0 }: { code?: string; ki
         <View style={st.tip}>
           <Icon n="eye" c={C.primary} s={20} />
           <T v="caption" c={C.ink2} style={{ flex: 1, fontSize: 13 }}>
-            {kind === 'photos' ? 'Shoot pages flat, in good light, one page per photo. Blurry pages will be flagged so you can retake them.' : 'Text-based PDFs work best. Scanned pages are read too — we’ll flag any we can’t read.'}
+            {kind === 'photos' ? 'Shoot pages flat, in good light, one page per photo. Blurry pages will be flagged so you can retake them.' : 'PDFs, Word and text files all work. Scanned pages are read too — we’ll flag any we can’t read.'}
           </T>
         </View>
-        {course && !templateFor(course.code).matched && (
-          <T v="caption" c={C.ink3} style={{ textAlign: 'center' }}>Prototype: until the AI is connected, questions come from sample {TEMPLATES.csc.label.split(' · ')[0]} notes.</T>
-        )}
+        <T v="caption" c={C.ink3} style={{ textAlign: 'center' }}>Up to 15 MB and 60 pages, or 12 photos. Your notes are read by AI to make your questions; only you can see them.</T>
       </ScrollView>
       <View style={[st.footer, { paddingBottom: insets.bottom + 16 }]}>
         <PremiumNote style={{ marginBottom: 14 }} />

@@ -9,6 +9,7 @@ import { C, F } from '../theme';
 import { Btn, Emoji, Gap, Icon, T } from '../ui';
 import { Qn, STUDY, TEMPLATES } from './content';
 import { readyQuestions } from './Deck';
+import LivePractice from './LivePractice';
 import { claimPractice, Rewards } from './logic';
 
 export function Options({ q, pick, onPick }: { q: Qn; pick: number | null; onPick: (i: number) => void }) {
@@ -45,12 +46,20 @@ export function Explain({ q, ok, onNotes, kind }: { q: Qn; ok: boolean; onNotes:
   );
 }
 
-export default function Practice({ id }: { id: string }) {
+export default function Practice({ id, topic, reviewId }: { id: string; topic?: string; reviewId?: string }) {
+  const { s } = useStore();
+  const d = s.decks.find((x) => x.id === id);
+  if (!d) return null;
+  return d.remote ? <LivePractice d={d} topic={topic} reviewId={reviewId} /> : <SamplePractice id={id} />;
+}
+
+/** Practice on the sample notes kept from before the AI was connected. */
+function SamplePractice({ id }: { id: string }) {
   const { s, set } = useStore();
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const d = s.decks.find((x) => x.id === id)!;
-  const tpl = TEMPLATES[d.tpl];
+  const tpl = TEMPLATES[d.tpl!];
   const qs = useMemo(() => [...readyQuestions(d)].sort(() => Math.random() - 0.5), [d.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);

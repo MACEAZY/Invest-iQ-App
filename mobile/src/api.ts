@@ -31,6 +31,7 @@ const CODES = [
   'insufficient_funds', 'daily_cap', 'genius_in_progress', 'already_answered', 'spin_not_found', 'round_not_found',
   'round_over', 'no_question_pending', 'below_minimum', 'no_bank_account', 'bad_account_number', 'bad_account_details',
   'too_many_accounts', 'payments_not_configured', 'bad_amount', 'not_authenticated',
+  'deck_not_ready', 'deck_not_found', 'no_questions', 'session_finished', 'session_not_found',
 ];
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -153,6 +154,77 @@ export type GeniusRound = { round_id: string; stake: number; results: (0 | 1)[];
 export type GeniusQ = GeniusRound & Partial<Question> & Partial<Balances> & { step?: number; repeat?: boolean; ended?: boolean };
 export type GeniusAnswer = GeniusRound & Answer & Balances;
 export type PracticeRewards = { spinsFromCorrect: number; streakBonus: number; streak: number; extended: boolean; bankAfter: number; bonus_spins: number; capped: boolean; todayAnswers: number };
+export type ServerDeck = {
+  id: string; code: string; title: string | null; kind: 'pdf' | 'slides' | 'photos' | 'docx' | 'txt'; fileName: string | null;
+  status: 'queued' | 'reading' | 'outline' | 'questions' | 'ready' | 'failed' | 'uploading' | 'processing'; error: string | null;
+  pageCount: number | null; unreadable: number[]; questions: number; cards: number; attempts: number; best: number | null; createdAt: string;
+};
+export type DeckDetail = ServerDeck & {
+  hasGuide: boolean;
+  topics: { name: string; pages: number[]; summary: string | null }[];
+  pages: { n: number; title: string | null; text: string; legible: boolean }[];
+};
+export type LiveQ = { id: string; type: 'mcq' | 'tf' | 'fill' | 'short'; prompt: string; options: string[] | null; topic: string | null; difficulty: string; pages: number[] };
+export type LiveAnswer = { correct: boolean; answerIndex: number | null; answerText: string | null; explanation: string | null; pages: number[]; counts: boolean };
+export type LiveResult = PracticeRewards & { answered: number; correct: number; counted: number; pct: number };
+export type Card = { id: string; front: string; back: string; page: number | null };
+export type Guide = { overview: string; sections: { topic: string; key_points: string[]; terms: { term: string; meaning: string }[]; pages: number[] }[]; exam_tips: string[] };
+export type Citation = { page: number; deckId: string; topic: string | null; quote: string };
+export type PickedFile = { uri: string; name: string; mime: string; size: number };
+
+/** Study edge function: uploads, tutor, study guide, more questions. Errors come back as { error: code }. */
+async function studyFn<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('study', { body });
+  if (error) {
+    let code = /fetch|network|Failed to send/i.test(error.message) ? 'network' : 'server';
+    const ctx = (error as { context?: Response }).context;
+    try { if (ctx && typeof ctx.json === 'function') code = (await ctx.json()).error ?? code; } catch { /* not json */ }
+    throw new ApiError(code, error.message);
+  }
+  return data as T;
+}
+
+async function readBytes(uri: string): Promise<ArrayBuffer> {
+  const r = await fetch(uri);
+  if (!r.ok && r.status !== 0) throw new ApiError('upload_failed');
+  return r.arrayBuffer();
+}
+
+export const study = {
+  decks: () => rpc<ServerDeck[]>('list_decks'),
+  allowance: () => rpc<{ tier: 'free' | 'pro'; enabled: boolean; left: { upload: number; tutor: number; guide: number; more: number } }>('my_ai_allowance'),
+  deck: (id: string) => rpc<DeckDetail>('get_deck', { p_id: id }),
+  start: (deckId: string, topic?: string | null, count = 10) => rpc<{ session: string; questions: LiveQ[] }>('start_practice', { p_deck: deckId, p_topic: topic ?? null, p_count: count }),
+  answer: (session: string, question: string, choice: number | null, text: string | null) =>
+    rpc<LiveAnswer>('answer_practice', { p_session: session, p_question: question, p_choice: choice, p_text: text }),
+  finish: (session: string) => rpc<LiveResult>('finish_practice', { p_session: session }),
+  cards: (deckId: string) => rpc<Card[]>('get_flashcards', { p_deck: deckId }),
+  /** Upload notes: the server hands out one signed upload per file, then checks them and starts reading. */
+  upload: async (o: { code: string; title: string; kind: 'pdf' | 'slides' | 'photos'; files: PickedFile[] }, onProgress?: (done: number, total: number) => void) => {
+    const made = await studyFn<{ deckId: string; uploads: { path: string; token: string }[] }>({
+      action: 'create', code: o.code, title: o.title, kind: o.kind, files: o.files.map((f) => ({ name: f.name, mime: f.mime, size: f.size })),
+    });
+    try {
+      for (let i = 0; i < made.uploads.length; i++) {
+        const u = made.uploads[i];
+        const body = await readBytes(o.files[i].uri);
+        const { error } = await supabase.storage.from('notes').uploadToSignedUrl(u.path, u.token, body, { contentType: o.files[i].mime, upsert: true });
+        if (error) throw new ApiError(/fetch|network/i.test(error.message) ? 'network' : 'upload_failed', error.message);
+        onProgress?.(i + 1, made.uploads.length);
+      }
+      await studyFn<{ ok: boolean }>({ action: 'finish', deckId: made.deckId });
+    } catch (e) {
+      await studyFn({ action: 'delete', deckId: made.deckId }).catch(() => undefined); // gives the upload back
+      throw e;
+    }
+    return made.deckId;
+  },
+  remove: (deckId: string) => studyFn<{ ok: boolean }>({ action: 'delete', deckId }),
+  tutor: (message: string, deckId?: string, threadId?: string | null) => studyFn<{ threadId: string; reply: string; citations: Citation[] }>({ action: 'tutor', message, deckId, threadId }),
+  guide: (deckId: string) => studyFn<{ guide: Guide }>({ action: 'guide', deckId }),
+  more: (deckId: string) => studyFn<{ ok: boolean; already?: boolean }>({ action: 'more', deckId }),
+};
+
 export type BoardRow = { rank: number; name: string; av: number; v: number; acc: number; me: boolean };
 
 // ---------- game & money ----------
@@ -212,5 +284,18 @@ export function friendly(e: unknown): string {
     bad_token: 'This reset link has expired. Start again.',
     token_expired: 'This reset has expired. Start again.',
     reset_failed: 'We couldn’t change your password. Please try again.',
+    quota_reached: 'You’ve used today’s allowance for this. It resets at midnight.',
+    busy: 'Our study AI is busy right now. Please try again in a little while.',
+    ai_paused: 'Study AI is paused for maintenance. Please try again later.',
+    ai_not_ready: 'Study AI is still being switched on. Please try again soon.',
+    ai_failed: 'The AI couldn’t do that this time. Please try again.',
+    unsupported_type: 'That file type isn’t supported. Use PDF, Word, PowerPoint (.pptx), text or photos.',
+    file_too_large: 'That file is too big. The limit is 15 MB.',
+    too_many_files: 'That’s too many photos. Pick up to 12.',
+    upload_failed: 'The upload didn’t finish. Check your connection and try again.',
+    upload_missing: 'The upload didn’t finish. Please try again.',
+    deck_not_found: 'Those notes were deleted.',
+    deck_not_ready: 'Your notes are still being read. Give it a minute.',
+    no_questions: 'There are no questions for this yet.',
   } as Record<string, string>)[code] ?? 'Something went wrong. Please try again.';
 }

@@ -8,7 +8,7 @@ import { useNav } from '../nav';
 import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Flame, Icon, T, TAB_SPACE } from '../ui';
-import { TEMPLATES } from './content';
+import { processing, useDeckDetail, view } from './deckData';
 import { monthProgress, thisWeek, WeekDay } from './logic';
 import { usePaywall } from './Paywall';
 
@@ -63,13 +63,16 @@ export default function StudyHome() {
   // Today's focus: the least-practised deck (newest first among equals); "Next up" is the following topic.
   const order = [...s.decks].sort((a, b) => a.attempts - b.attempts || b.createdAt - a.createdAt);
   const focus = order[0];
-  const tpl = focus ? TEMPLATES[focus.tpl] : undefined;
+  useDeckDetail(focus); // loads topics for a real upload
+  const tpl = focus && !processing(focus) && focus.status !== 'failed' ? view(focus) : undefined;
   const course = focus ? acad.courses.find((c) => c.code === focus.code) : undefined;
-  const qn = tpl?.questions.length ?? 0;
+  const qn = tpl ? (focus!.remote ? Math.min(10, tpl.questionCount) : tpl.questionCount) : 0;
   const mins = Math.max(2, Math.round((qn * 12) / 60));
   const nextUp = tpl ? tpl.topics[1] ?? order[1]?.title : undefined;
   const focusTitle = focus ? `Study ${course?.title ?? focus.title}` : 'Upload your first notes';
-  const focusBody = tpl
+  const focusBody = focus && !tpl
+    ? focus.status === 'failed' ? 'We couldn’t read these notes. Open them to see why and upload again.' : 'AI is reading your notes and writing questions. This usually takes a minute or two.'
+    : tpl
     ? `Practise ${tpl.topics.slice(0, 3).join(', ').toLowerCase()}${tpl.topics.length > 3 ? ' and more' : ''} from your ${focus!.kind === 'slides' ? 'slides' : focus!.kind === 'photos' ? 'photos' : 'notes'}. Answer right to earn free spins.`
     : 'Add lecture notes, slides or photos. AI finds the topics and turns them into quick practice questions.';
   const focusMeta = tpl ? `${focus!.attempts ? `Best ${focus!.best ?? 0}%` : `0/${qn} questions`} · ${tpl.topics.length} topics` : '1 free upload included';
@@ -112,8 +115,8 @@ export default function StudyHome() {
               <T style={st.deckMeta}>{focusMeta}</T>
             </View>
             <View style={st.startRow}>
-              <Pressable onPress={() => (focus ? nav.push({ name: 'practice', id: focus.id }) : upload())} style={({ pressed }) => [st.start, pressed && { transform: [{ scale: 0.98 }] }]} accessibilityRole="button">
-                <T style={st.startText}>{focus ? 'Start practice' : 'Upload notes'}</T>
+              <Pressable onPress={() => (focus ? nav.push(tpl ? { name: 'practice', id: focus.id } : { name: 'deck', id: focus.id }) : upload())} style={({ pressed }) => [st.start, pressed && { transform: [{ scale: 0.98 }] }]} accessibilityRole="button">
+                <T style={st.startText}>{focus ? (tpl ? 'Start practice' : 'See progress') : 'Upload notes'}</T>
               </Pressable>
               {focus && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

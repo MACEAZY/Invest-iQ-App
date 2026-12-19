@@ -7,11 +7,21 @@ import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Btn, Emoji, Gap, Icon, T } from '../ui';
 import { TEMPLATES } from './content';
+import LivePractice from './LivePractice';
 import { claimPractice } from './logic';
 import { Explain, Options } from './Practice';
 
 /** Revision check-in: one fresh question on a topic the student struggled with a few days ago. */
 export default function Review({ id }: { id: string }) {
+  const { s } = useStore();
+  const r = s.reviews.find((x) => x.id === id);
+  const d = r && s.decks.find((x) => x.id === r.deckId);
+  if (!r || !d) return null;
+  // Real uploads: a short server-checked set on the weak topic.
+  return d.remote ? <LivePractice d={d} topic={r.topic} reviewId={r.id} /> : <SampleReview id={id} />;
+}
+
+function SampleReview({ id }: { id: string }) {
   const { s, set } = useStore();
   const nav = useNav();
   const insets = useSafeAreaInsets();
@@ -19,7 +29,7 @@ export default function Review({ id }: { id: string }) {
   const d = r && s.decks.find((x) => x.id === r.deckId);
   const [pick, setPick] = useState<number | null>(null);
   if (!r || !d) return null;
-  const q = TEMPLATES[d.tpl].review[r.topic];
+  const q = TEMPLATES[d.tpl!].review[r.topic];
   const ok = pick === q.a;
   const early = r.dueAt > Date.now();
 

@@ -2,7 +2,7 @@
 // Replace the simulator in ./ai.ts with a real model call later; the shapes here stay the same.
 
 export const STUDY = {
-  freeUploads: 1, // free taster
+  freeUploads: 3, // free uploads a day (the server's app_config.ai.limits is the real number)
   proPrice: 1500, // ₦ per month
   correctPerSpin: 5, // every 5 correct practice answers = 1 bonus spin
   streakBonusFrom: 3, // practising on a 3+ day streak adds 1 bonus spin that day

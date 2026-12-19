@@ -12,22 +12,27 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 **Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
 
 - **Stage:** the app (Expo / React Native) now runs on a real backend (Supabase). Accounts, both wallets, spins, Genius rounds, study rewards, history and the leaderboard are on the server. See [`BACKEND.md`](BACKEND.md).
-- **Not real yet:** OTP (any 4 digits pass), payments (top-ups are test money), payouts (withdrawals stay pending), the study AI (sample notes and questions on the phone), Pro payment, and notifications.
+- **Study AI (new):** real. Uploads are read by Claude (Haiku 5.5) on the server: topics, questions, flashcards, a study guide and a tutor that cites pages. Answers are checked on the server. Cost cap $2/day total; free students get 3 uploads and 30 tutor questions a day.
+- **Not real yet:** OTP (any 4 digits pass), payments (top-ups are test money), payouts (withdrawals stay pending), Pro payment, and notifications.
 - **Domain:** investiq.study
 - **Repos:** the app is `MACEAZY/Invest-iQ-App` (`mobile/` is the Expo app). The waitlist site is its own repo, `MACEAZY/investiq-Website`, with a preview-then-approve release rule.
 - **Tabs:** Study · Spin to Earn · Leaderboard · Play Wallet.
 - **Money:** two balances, the Play wallet and Available to withdraw. The rules are in [`WALLET.md`](WALLET.md).
 - **Pricing:**
-  - Pro is ₦1,500 a month, and free users get 1 free upload.
+  - Pro is ₦1,500 a month, and free users get 3 free uploads a day.
   - Each day starts with 4 free spins, then each spin costs ₦50, and a right answer pays ₦200.
   - Spin winnings are capped at ₦1,500 a day.
   - Genius rounds cost ₦1,000 to enter (₦800 on a 7-day study streak) and pay ₦1,500 for 3 of 3 right.
-- **Next phase:** a payment provider for top-ups and payouts, an SMS provider for OTP, and the study AI on the server.
+- **Next phase:** a payment provider for top-ups and payouts, and an SMS provider for OTP.
 
 ### Open decisions for the PM
 
 - [ ] Course Notes tab: needs its own Figma design (built in the Study home style for now).
 - [ ] Profile → Best streak: the design shows a chevron; what should it open?
+- [ ] Study AI limits: free students get 3 uploads, 30 tutor questions, 3 study guides and 3 "more questions" a day; the whole app is capped at $2 of AI a day. Are these right? (Change them in `app_config.ai`, no release needed.)
+- [ ] Original files are deleted once the notes are read (only the text is kept). Keep that, or keep files until the student deletes the deck?
+- [ ] New screens with no Figma design yet: Flashcards, Study guide, Ask your notes (tutor), and the reading-progress view on a new upload.
+- [ ] Privacy notice: students' notes are sent to Anthropic (Claude) to be read. This needs a line in the privacy policy before launch (Nigeria Data Protection Act).
 
 
 - [ ] SMS provider for codes: password reset shows a test code on screen until one is connected (`sandbox_otp`), and sign-up still accepts any 4 digits.
@@ -47,6 +52,16 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-19 · Study AI is live (Claude on the server)
+- **Uploads are real now.** PDF, Word, text, PowerPoint (.pptx) or up to 12 photos, 15 MB / 60 pages max. The file goes to private storage; the server reads it (scans and handwriting too), finds the topics and pages, and writes about 20 questions and flashcards. Original files are deleted once read.
+- **Deck screen:** shows live progress while the notes are read, then topics with pages, Flashcards, Study guide, Ask about these notes, More questions, and Delete.
+- **Practice on real notes:** multiple choice, true/false, fill-in-the-gap and short answers. Each answer is checked on the server, then the right answer, explanation and page are shown. Answer keys never reach the phone.
+- **Rewards fixed:** spins now come only from answers the server checked, on first tries at multiple choice, true/false and fill-in. Retakes and short answers don't earn spins. Each set pays once, with an audit record. (Sample decks on the phone still use the old claim until the merge; then the old claim is switched off.)
+- **New screens:** Flashcards, Study guide, Ask your notes (answers only from the student's notes, with page links).
+- **Limits and cost:** Haiku 5.5 only; free: 3 uploads / 30 tutor questions / 3 guides a day; $2 a day total cap with an off switch. Every AI call is logged with tokens and cost (`ai_usage`).
+- **Affects:** Upload, Deck, Practice, Revision check-in, Course Notes, Study home, Profile ("free today"), banners.
+- **Decisions raised:** see the four new open decisions (limits, keeping files, Figma for new screens, privacy notice).
 
 ### 2026-12-19 · New Study home, new bottom navigation, Profile links (Figma 216:8427, 216:8916)
 

@@ -110,7 +110,7 @@ export default function Profile({ onBack, asTab }: { onBack?: () => void; asTab?
             <View style={st.menu}>
               <Item n="school" label={s.acad.uni.replace(/\s*\(.*\)$/, '')} value="" onPress={() => nav.push({ name: 'courses' })} />
               <Item n="book" label={`${s.acad.dept} · ${s.acad.level} Level`} value={`${s.acad.courses.length} courses`} onPress={() => nav.push({ name: 'courses' })} />
-              <Item n="sparkle" lead={<PremiumIcon s={20} />} label="Pro plan" value={s.pro ? 'Active' : `${s.freeUploads} free upload`} onPress={() => (s.pro ? toast('Pro is active') : paywall())} />
+              <Item n="sparkle" lead={<PremiumIcon s={20} />} label="Pro plan" value={s.pro ? 'Active' : `${s.freeUploads} free today`} onPress={() => (s.pro ? toast('Pro is active') : paywall())} />
             </View>
           </>
         )}

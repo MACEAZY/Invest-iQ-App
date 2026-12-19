@@ -4,7 +4,10 @@ import type { Tab } from './ui';
 export type Route =
   | { name: 'upload'; code?: string; kind?: 'pdf' | 'slides' | 'photos' }
   | { name: 'deck'; id: string }
-  | { name: 'practice'; id: string }
+  | { name: 'practice'; id: string; topic?: string; reviewId?: string }
+  | { name: 'cards'; id: string }
+  | { name: 'guide'; id: string }
+  | { name: 'tutor'; id?: string }
   | { name: 'notes'; id: string; page: number }
   | { name: 'review'; id: string }
   | { name: 'courses' }
