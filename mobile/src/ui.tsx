@@ -56,16 +56,32 @@ const P = {
 // Each entry is "E" (even-odd) or "N" (non-zero) + path data, exported from the Icon/* components.
 const LIB = LIBRARY as Record<string, string[]>;
 export type IconName = keyof typeof P | keyof typeof LIBRARY;
+// Library icons exported on a grid other than 24 (Figma's own frame size).
+const VB: Record<string, number> = { fileCopy: 22, clockS: 18, chevBig: 16, xs: 16 };
 export const Icon = ({ n, c = C.ink, s = 24, w = 1.8, fill }: { n: IconName; c?: string; s?: number; w?: number; fill?: string }) => {
   const lib = LIB[n];
+  const vb = VB[n] ?? 24;
   return (
-    <Svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+    <Svg width={s} height={s} viewBox={`0 0 ${vb} ${vb}`} fill="none">
       {lib
         ? lib.map((d, i) => <Path key={i} d={d.slice(1)} fill={c} fillRule={d[0] === 'E' ? 'evenodd' : 'nonzero'} clipRule={d[0] === 'E' ? 'evenodd' : 'nonzero'} />)
         : <Path d={P[n as keyof typeof P]} stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill={fill ?? 'none'} />}
     </Svg>
   );
 };
+
+/** Two-tone streak flame from the Figma week strip ("withicons-anime:flame"); keeps its own colours. */
+export const Flame = ({ s = 16 }: { s?: number }) => (
+  <Svg width={s} height={s} viewBox="0 0 16 16" fill="none">
+    <Path d="M9.13333 1.46657L8.46667 1.96657L8 2.40657L7.51333 2.9999L7.26 3.3999L7 3.9399L6.77333 4.66657L6.66667 5.33324L6.63333 5.93324L6.53333 5.9399L6.2 5.8199L5.73333 5.5599L5.44667 5.33324L4.8 4.69324L4.6 4.67324L4.4 4.7999L3.85333 5.7999L3.48 6.73324L3.21333 7.73324L3.06 8.73324L3 10.1332L3.11333 10.9999L3.38 11.7999L3.95333 12.7999L4.26 13.1999L4.6 13.5532L5.06 13.9332L5.46667 14.1999L6 14.4732L6.6 14.6999L7.13333 14.8332L7.66667 14.9066L8.6 14.9199L9.53333 14.7732L10.4 14.4732L10.82 14.2666L11.2667 13.9866L11.9333 13.4266L12.4867 12.7332L12.6867 12.3999L12.9 11.9332L13.1 11.2666L13.1667 10.8666L13.2 10.3332L13.18 9.5999L13.04 8.1999L12.76 6.86657L12.4133 5.7999L12.1467 5.13324L11.8533 4.53324L11.3533 3.66657L10.66 2.66657L9.95333 1.86657L9.53333 1.46657L9.33333 1.3999L9.13333 1.46657Z" fill="#2B2148" />
+    <Path d="M9.26634 1.78007L8.70634 2.20007L8.21301 2.66673L7.77967 3.20007L7.45967 3.7334L7.19301 4.40007L7.04634 5.00007L6.97967 5.66673L6.99967 6.3334L6.39967 6.24673L5.79967 5.9934L5.23967 5.60006L4.66634 5.00007L4.35967 5.5334L3.95301 6.40007L3.66634 7.26673L3.52634 7.86673L3.39301 8.80007L3.33301 10.1334L3.45301 11.0001L3.57967 11.4001L3.78634 11.8667L4.01967 12.2667L4.27301 12.6001L4.59967 12.9534L5.05967 13.3334L5.46634 13.6001L5.93301 13.8334L6.53301 14.0534L6.99967 14.1734L7.99967 14.2667L8.86634 14.1934L9.73301 13.9667L10.4663 13.6401L11.133 13.1867L11.733 12.5934L11.9997 12.2334L12.2797 11.7334L12.4863 11.2001L12.573 10.8667L12.6663 10.0001L12.6463 9.26673L12.5197 8.00006L12.2463 6.66673L11.8863 5.5334L11.3797 4.40007L10.7863 3.40007L10.393 2.86673L9.73301 2.1134L9.33301 1.7334L9.26634 1.78007Z" fill="#FF5D78" />
+    <Path d="M10.5334 3.05322L10.4934 3.06656L10.5067 3.13322L10.8201 3.86656L11.1934 5.06656L11.4467 6.26656L11.5267 6.93322L11.5801 7.59989L11.5934 8.59989L11.5067 9.19989L11.3001 9.86656L10.9934 10.4666L10.7334 10.8066L10.6867 10.3999L10.5801 10.0666L10.3334 9.58656L10.2801 9.59989L10.3867 10.0666L10.4001 10.5332L10.3667 10.7999L10.2667 11.1332L10.0667 11.5066L9.78008 11.7332L9.33341 11.9999L8.73341 12.2732L8.33341 12.3999L7.86674 12.3599L7.46674 12.2332L7.13341 12.0532L6.86674 11.8332L6.83341 11.8666L6.99341 12.1332L7.40008 12.5332L7.33341 12.5799L6.46674 12.5732L5.86674 12.4866L5.20008 12.2999L4.66674 12.0732L4.00008 11.6666L3.60008 11.3532L3.58008 11.3999L3.68675 11.6666L4.00008 12.2332L4.27341 12.5999L4.58008 12.9332L5.00008 13.2866L5.40008 13.5599L6.00008 13.8666L6.53341 14.0532L7.00008 14.1732L8.00008 14.2666L8.86674 14.1932L9.73341 13.9666L10.4067 13.6666L10.8001 13.4332L11.4667 12.8866L11.9801 12.2666L12.3734 11.5332L12.5734 10.8666L12.6667 9.99989L12.5934 8.59989L12.3867 7.26656L12.0534 5.99989L11.6401 4.93322L11.0667 3.83989L10.5334 3.05322Z" fill="#4B2C8F" />
+    <Path d="M8.53344 7.39301L7.32677 8.39967L6.8001 8.92634L6.44677 9.46634L6.32677 9.79967L6.27344 10.133V10.5997L6.33344 10.933L6.49344 11.333L6.66677 11.6063L6.93344 11.893L7.33344 12.173L7.73344 12.3263L8.06677 12.393H8.6001L8.93344 12.3263L9.2001 12.233L9.6001 11.9997L9.86677 11.7597L10.1734 11.333L10.3334 10.933L10.4001 10.533L10.3934 10.133L10.3334 9.79967L10.2201 9.46634L10.0468 9.13301L9.83344 8.79967L9.30677 8.13301L8.6001 7.33301L8.53344 7.39301Z" fill="#FFC740" />
+    <Path d="M9.86655 8.84668L9.84655 8.93335L9.90655 9.20001L9.93322 9.66668L9.85988 10.1333L9.66655 10.6L9.33322 11.0333L8.99988 11.2933L8.66655 11.46L8.26655 11.5733L7.86655 11.6L7.39988 11.56L6.99988 11.4333L6.66655 11.2467L6.39988 11.0333L6.37988 11.0667L6.53322 11.4L6.83322 11.8L7.13322 12.0533L7.46655 12.2333L7.86655 12.36L8.33322 12.4L8.73322 12.3733L9.13322 12.26L9.46655 12.0933L9.79988 11.8333L10.0065 11.6L10.2066 11.2667L10.3465 10.8667L10.3999 10.5333L10.3932 10.1333L10.3332 9.80001L10.2199 9.46668L9.86655 8.84668Z" fill="#FF5D78" />
+    <Path d="M8.00038 10.0663L7.82038 10.1997L7.63371 10.4663L7.55371 10.733V11.133L7.70704 11.533L7.86704 11.713L8.06704 11.8263L8.33371 11.8597L8.53371 11.7997L8.66704 11.713L8.82704 11.533L8.98038 11.133V10.733L8.82704 10.333L8.63371 10.133L8.53371 10.0663L8.33371 10.0063L8.00038 10.0663Z" fill="#FFF5EC" />
+    <Path d="M13.3333 2L13.2133 2.4L12.9799 2.73333L12.6666 2.94667L12.2666 3.06667L12.6666 3.18667L12.9799 3.4L13.2133 3.73333L13.3333 4.13333L13.4533 3.73333L13.6666 3.42L13.9999 3.18667L14.3999 3.06667L13.9999 2.94667L13.6666 2.71333L13.4533 2.4L13.3333 2Z" fill="#FFC740" />
+  </Svg>
+);
 
 // ---------- Text ----------
 type V = keyof typeof TY;
@@ -397,19 +413,19 @@ export function Overlays({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ---------- Tab bar (Study / Spin to Earn / Leaderboard / Play Wallet) — Figma "Tab Bar" ----------
-export type Tab = 'study' | 'play' | 'board' | 'history';
+// ---------- Tab bar (Study / Course Notes / Spin & Earn / My Profile) — Figma "Tab Bar 4" on Study/Home (216:8853) ----------
+export type Tab = 'study' | 'notes' | 'play' | 'profile';
 export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const insets = useSafeAreaInsets();
-  const items: [Tab, IconName, string][] = [['study', 'book', 'Study'], ['play', 'gift', 'Spin to Earn'], ['board', 'trophy', 'Leaderboard'], ['history', 'wallet', 'Play Wallet']];
+  const items: [Tab, IconName, string, number][] = [['study', 'book', 'Study', 22], ['notes', 'fileCopy', 'Course Notes', 22], ['play', 'gift', 'Spin & Earn', 22], ['profile', 'userCircle', 'My Profile', 24]];
   return (
-    <View style={[styles.tabs, { bottom: Math.max(insets.bottom, 12) + 10 }]}>
-      {items.map(([k, ic, label]) => {
+    <View style={[styles.tabs, { bottom: Math.max(insets.bottom - 2, 16) }]} accessibilityRole="tablist">
+      {items.map(([k, ic, label, size]) => {
         const on = tab === k;
         return (
           <Pressable key={k} onPress={() => onTab(k)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
-            <View style={[styles.tabPill, on && styles.tabPillOn]}><Icon n={ic} c={on ? C.white : C.ink2} s={22} /></View>
-            <T v="caption" c={on ? C.primary : C.ink2} style={on ? { fontFamily: F.b } : undefined}>{label}</T>
+            <View style={[styles.tabPill, on && styles.tabPillOn]}><Icon n={ic} c={on ? C.white : C.ink2} s={size} /></View>
+            <T v="caption" c={on ? C.primary : C.ink2} style={[styles.tabLabel, on && { fontFamily: F.b }]} numberOfLines={1}>{label}</T>
           </Pressable>
         );
       })}
@@ -436,8 +452,9 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.bg, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 22, paddingTop: 10, maxHeight: '92%' },
   grab: { width: 42, height: 5, borderRadius: 3, backgroundColor: '#D8D3E6', alignSelf: 'center', marginBottom: 14 },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, zIndex: 99 },
-  tabs: { position: 'absolute', left: 20, right: 20, height: 76, backgroundColor: C.white, borderRadius: 12, borderWidth: 1, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, shadowColor: '#3A2381', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
-  tab: { width: 88, height: 56, alignItems: 'center', gap: 4 },
-  tabPill: { width: 40, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  tabPillOn: { width: 56, backgroundColor: C.primary },
+  tabs: { position: 'absolute', left: 16, right: 16, height: 76, backgroundColor: C.white, borderRadius: 26, flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 8, paddingVertical: 10, shadowColor: '#262D85', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
+  tab: { flex: 1, alignItems: 'center', gap: 4 },
+  tabPill: { width: 48, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  tabPillOn: { backgroundColor: C.primary },
+  tabLabel: { fontFamily: F.m, fontSize: 12, lineHeight: 18 },
 });

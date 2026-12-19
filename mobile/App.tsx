@@ -23,6 +23,7 @@ import Practice from './src/study/Practice';
 import Review from './src/study/Review';
 import Upload from './src/study/Upload';
 import AllCourses from './src/study/AllCourses';
+import CourseNotes from './src/study/CourseNotes';
 import { C } from './src/theme';
 import { Btn, Overlays, T, Tab, TabBar } from './src/ui';
 
@@ -36,6 +37,8 @@ function Screen({ r }: { r: Route }) {
     case 'courses': return <Courses />;
     case 'allCourses': return <AllCourses />;
     case 'profile': return null;
+    case 'board': return null;
+    case 'history': return null;
   }
 }
 
@@ -93,22 +96,22 @@ function Root() {
   if (!s.acad) return <SignUp mode="study" onExit={() => {}} />;
 
   const top = stack[stack.length - 1];
-  const open = () => nav.push({ name: 'profile' });
-  const darkTop = !top && (tab === 'board' || (tab === 'play' && !!s.G));
+  const open = () => setTab('profile');
+  const darkTop = top ? top.name === 'board' || top.name === 'notes' : tab === 'play' && !!s.G;
   return (
     <NavCtx.Provider value={nav}>
       <View style={{ flex: 1 }}>
-        <StatusBar style={top?.name === 'notes' ? 'light' : darkTop ? 'light' : 'dark'} />
+        <StatusBar style={darkTop ? 'light' : 'dark'} />
         <View style={{ flex: 1, display: top ? 'none' : 'flex' }}>
           {tab === 'study' && <StudyHome />}
           {tab === 'play' && <Play onProfile={open} />}
-          {tab === 'board' && <Board onProfile={open} />}
-          {tab === 'history' && <History onProfile={open} />}
+          {tab === 'notes' && <CourseNotes />}
+          {tab === 'profile' && <Profile asTab />}
           {!s.G && <TabBar tab={tab} onTab={setTab} />}
         </View>
         {stack.map((r, i) => (
           <View key={i + r.name} style={[StyleSheet.absoluteFill, { display: i === stack.length - 1 ? 'flex' : 'none' }]}>
-            {r.name === 'profile' ? <Profile onBack={nav.pop} /> : <Screen r={r} />}
+            {r.name === 'profile' ? <Profile onBack={nav.pop} /> : r.name === 'board' ? <Board onBack={nav.pop} /> : r.name === 'history' ? <History onBack={nav.pop} /> : <Screen r={r} />}
           </View>
         ))}
       </View>
