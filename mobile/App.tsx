@@ -86,7 +86,7 @@ function Root() {
   // Onboarding doubles as the logged-out landing: the login card is a modal over it.
   const toSignup = () => { setAuth('signup'); set((p) => ({ ...p, onboarded: true })); };
   if (!s.onboarded || (!s.authed && auth === 'login')) {
-    return <><StatusBar style="light" /><Onboarding onCreate={toSignup} startLogin={!!s.onboarded} /></>;
+    return <><StatusBar style="dark" /><Onboarding onCreate={toSignup} startLogin={!!s.onboarded} /></>;
   }
   if (!s.authed) return <SignUp onExit={() => setAuth('login')} />;
   if (!s.synced) return <Connecting />;

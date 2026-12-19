@@ -26,6 +26,8 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 
 ### Open decisions for the PM
 
+- [ ] Onboarding slides: add a visible "I already have an account" link for students who install on a new phone? The new design has none; today they get to login by going back from Create Account.
+
 - [ ] SMS provider for codes: password reset shows a test code on screen until one is connected (`sandbox_otp`), and sign-up still accepts any 4 digits.
 
 - [ ] Payment and SMS providers: which ones (e.g. Paystack for money, Termii or Twilio for OTP)? Both are needed before real users.
@@ -43,6 +45,15 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-19 · New splash screen and onboarding slides (Figma "New User", 125:6233)
+
+- **Splash:** light grey screen with the Investiq wordmark, the line "Rewarding academic commitment", and the three-friends illustration along the bottom. It replaces the lavender splash.
+- **Onboarding:** three swipeable slides replace the photo slides: "Study. Learn. Earn Rewards", "Challenge Your Brain To Work" and "Free Spins Every Day". Each has a hand-drawn illustration on top and a dark rounded panel with the copy, a pager and a **Get Started** button.
+- **Get Started** (on every slide) opens the normal Create Account flow (phone number → OTP → password …).
+- **Login:** the new design has no "Login Here" link. Returning students still get the login card automatically. Someone with an account on a new phone reaches it by going back from Create Account.
+- **Screens affected:** splash and onboarding. Old onboarding photos removed from the app.
+- **Decision raised:** should the onboarding have a visible "I already have an account" link (see Open decisions)?
 
 ### 2026-12-17 · Forget Password flow, and Remember Me on login
 
