@@ -1,6 +1,14 @@
 // The one place Investiq talks to Claude. Edge functions only: the key never reaches the app.
 // Secrets: ANTHROPIC_API_KEY. Model and limits come from app_config.ai (no redeploy needed).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { mockReply } from './mock.ts';
+
+/**
+ * AI_MODE (Edge Function secret): "live" calls Claude; anything else, or nothing, is mock.
+ * Mock is the default so a missing or mistyped setting can never spend credit.
+ */
+export type AIMode = 'mock' | 'live';
+export const aiMode = (): AIMode => ((Deno.env.get('AI_MODE') ?? '').trim().toLowerCase() === 'live' ? 'live' : 'mock');
 
 export class AIError extends Error {
   constructor(public code: string, message?: string, public retryable = false) { super(message ?? code); }
@@ -43,12 +51,13 @@ export type CallOpts = {
   timeoutMs?: number;
 };
 
-export type CallResult = { text: string; json: any; blocks: any[]; costUsd: number };
+export type CallResult = { text: string; json: any; blocks: any[]; costUsd: number; mode: AIMode };
 
 const RETRY = new Set([408, 429, 500, 502, 503, 504, 529]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function callClaude(admin: SupabaseClient, o: CallOpts): Promise<CallResult> {
+  if (aiMode() === 'mock') return mockCall(admin, o); // returns before any network code
   const key = Deno.env.get('ANTHROPIC_API_KEY');
   if (!key) throw new AIError('ai_not_configured');
   const body: Record<string, unknown> = {
@@ -109,15 +118,27 @@ export async function callClaude(admin: SupabaseClient, o: CallOpts): Promise<Ca
       try { json = JSON.parse(text); } catch { status = 'bad_json'; }
     }
     await logUsage(admin, o, { status, input, out, cache, cost, requestId: reqId, ms: Date.now() - started });
+    console.log(`[ai:live] ${o.feature} ${o.promptVersion} ${status} in=${input} out=${out} $${cost.toFixed(5)} ${Date.now() - started}ms`);
     if (status !== 'ok') throw new AIError(status === 'refused' ? 'ai_refused' : 'ai_bad_output', status, status === 'truncated');
-    return { text, json, blocks, costUsd: cost };
+    return { text, json, blocks, costUsd: cost, mode: 'live' };
   }
   await logUsage(admin, o, { status: 'error', error: lastErr.code, ms: Date.now() - started });
   throw lastErr;
 }
 
-async function logUsage(admin: SupabaseClient, o: CallOpts, r: { status: string; input?: number; out?: number; cache?: number; cost?: number; error?: string; requestId?: string | null; ms: number }) {
+/** Mock answer: same shape as Claude's, no network request, no cost. A short delay keeps loading states realistic. */
+async function mockCall(admin: SupabaseClient, o: CallOpts): Promise<CallResult> {
+  const started = Date.now();
+  await sleep(600 + Math.floor(Math.random() * 900));
+  const r = mockReply(o.feature, o.content, !!o.schema);
+  await logUsage(admin, o, { status: 'ok', ms: Date.now() - started, mode: 'mock' });
+  console.log(`[ai:mock] ${o.feature} ${o.promptVersion} ${Date.now() - started}ms (no request sent, $0)`);
+  return { ...r, costUsd: 0, mode: 'mock' };
+}
+
+async function logUsage(admin: SupabaseClient, o: CallOpts, r: { status: string; input?: number; out?: number; cache?: number; cost?: number; error?: string; requestId?: string | null; ms: number; mode?: AIMode }) {
   await admin.from('ai_usage').insert({
+    mode: r.mode ?? 'live',
     user_id: o.userId ?? null, deck_id: o.deckId ?? null, feature: o.feature, model: o.model, prompt_version: o.promptVersion,
     input_tokens: r.input ?? 0, output_tokens: r.out ?? 0, cache_read_tokens: r.cache ?? 0, cost_usd: r.cost ?? 0,
     latency_ms: r.ms, status: r.status, error: r.error ?? null, request_id: r.requestId ?? null,

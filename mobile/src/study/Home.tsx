@@ -9,6 +9,7 @@ import { useStore } from '../store';
 import { C, F } from '../theme';
 import { Flame, Icon, T, TAB_SPACE } from '../ui';
 import { processing, useDeckDetail, view } from './deckData';
+import StudyNext from './StudyNext';
 import { monthProgress, thisWeek, WeekDay } from './logic';
 import { usePaywall } from './Paywall';
 
@@ -152,6 +153,9 @@ export default function StudyHome() {
           </View>
         </View>
       </View>
+
+      {/* What to study next (personalised) */}
+      <StudyNext />
 
       {/* My courses */}
       <View style={{ gap: 16 }}>

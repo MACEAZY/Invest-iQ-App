@@ -170,6 +170,8 @@ export type LiveResult = PracticeRewards & { answered: number; correct: number; 
 export type Card = { id: string; front: string; back: string; page: number | null };
 export type Guide = { overview: string; sections: { topic: string; key_points: string[]; terms: { term: string; meaning: string }[]; pages: number[] }[]; exam_tips: string[] };
 export type Citation = { page: number; deckId: string; topic: string | null; quote: string };
+export type AIModeTag = 'mock' | 'live' | 'none' | 'cached';
+export type Rec = { topic: string; deckId: string; code: string; action: 'practice' | 'flashcards' | 'guide'; reason: string; minutes: number };
 export type PickedFile = { uri: string; name: string; mime: string; size: number };
 
 /** Study edge function: uploads, tutor, study guide, more questions. Errors come back as { error: code }. */
@@ -181,6 +183,8 @@ async function studyFn<T>(body: Record<string, unknown>): Promise<T> {
     try { if (ctx && typeof ctx.json === 'function') code = (await ctx.json()).error ?? code; } catch { /* not json */ }
     throw new ApiError(code, error.message);
   }
+  // Development log: was this answer from the mock AI or from Claude?
+  if (__DEV__ && data && typeof data === 'object' && 'mode' in data) console.log(`[ai:${(data as { mode: string }).mode}] study.${String(body.action)}`);
   return data as T;
 }
 
@@ -220,8 +224,11 @@ export const study = {
     return made.deckId;
   },
   remove: (deckId: string) => studyFn<{ ok: boolean }>({ action: 'delete', deckId }),
-  tutor: (message: string, deckId?: string, threadId?: string | null) => studyFn<{ threadId: string; reply: string; citations: Citation[] }>({ action: 'tutor', message, deckId, threadId }),
-  guide: (deckId: string) => studyFn<{ guide: Guide }>({ action: 'guide', deckId }),
+  tutor: (message: string, deckId?: string, threadId?: string | null) => studyFn<{ threadId: string; reply: string; citations: Citation[]; mode: AIModeTag }>({ action: 'tutor', message, deckId, threadId }),
+  guide: (deckId: string) => studyFn<{ guide: Guide; mode: AIModeTag }>({ action: 'guide', deckId }),
+  recommend: () => studyFn<{ summary: string; items: Rec[]; mode: AIModeTag }>({ action: 'recommend' }),
+  /** Which AI the server is using: 'mock' (default, free) or 'live' (Claude). */
+  mode: () => studyFn<{ mode: 'mock' | 'live' }>({ action: 'mode' }),
   more: (deckId: string) => studyFn<{ ok: boolean; already?: boolean }>({ action: 'more', deckId }),
 };
 

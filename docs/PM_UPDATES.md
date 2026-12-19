@@ -12,7 +12,7 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 **Investiq** is a mobile app for Nigerian university students. Students upload their lecture notes, practise with AI questions on them, and earn cash rewards on a spin-the-dial trivia game.
 
 - **Stage:** the app (Expo / React Native) now runs on a real backend (Supabase). Accounts, both wallets, spins, Genius rounds, study rewards, history and the leaderboard are on the server. See [`BACKEND.md`](BACKEND.md).
-- **Study AI (new):** real. Uploads are read by Claude (Haiku 5.5) on the server: topics, questions, flashcards, a study guide and a tutor that cites pages. Answers are checked on the server. Cost cap $2/day total; free students get 3 uploads and 30 tutor questions a day.
+- **Study AI (new):** built, currently in **mock mode** (no AI credit used; set `AI_MODE=live` to switch). Uploads are read by Claude (Haiku 5.5) on the server: topics, questions, flashcards, a study guide and a tutor that cites pages. Answers are checked on the server. Cost cap $2/day total; free students get 3 uploads and 30 tutor questions a day.
 - **Not real yet:** OTP (any 4 digits pass), payments (top-ups are test money), payouts (withdrawals stay pending), Pro payment, and notifications.
 - **Domain:** investiq.study
 - **Repos:** the app is `MACEAZY/Invest-iQ-App` (`mobile/` is the Expo app). The waitlist site is its own repo, `MACEAZY/investiq-Website`, with a preview-then-approve release rule.
@@ -52,6 +52,18 @@ Decisions from the PM go in [`PM_DECISIONS.md`](PM_DECISIONS.md).
 ---
 
 ## Log
+
+### 2026-12-19 · Mock AI mode (no AI credit used)
+- **All study AI now runs in mock mode by default.** Uploads, topics, questions, answer explanations, flashcards, the study guide, the tutor and the new recommendations all work, but the answers are made on our server from the student's own notes. No request goes to Anthropic, and it costs nothing.
+- Mock answers have exactly the same shape as real AI answers, so the app works the same and nothing changes when we switch.
+- Mock can't read PDFs or photos, so those get sample study pages (marked "mock"). Word, PowerPoint and text files use their real text.
+- **To go live:** add the Edge Function secret `AI_MODE` = `live` in Supabase (and add Anthropic credit first). Removing it, or any other value, goes back to mock.
+- Every AI call is logged with its mode (`ai_usage.mode`), so we can see that mock calls cost $0.
+- **New: "What to study next" card** on the Study home. Once a student has notes ready, it suggests up to 3 topics (weakest or not yet practised first) and opens practice, flashcards or the guide. Limits: free 5 a day, Pro 30.
+- Tutor: in mock mode it says "your notes don't seem to cover that" for questions unrelated to the notes, like the real tutor.
+- Tested: every feature in mock mode on the test server; 22 mock calls, $0, no new Anthropic requests.
+- **Open decision:** the "What to study next" card has no Figma design yet; it uses the existing card style. Design it in Figma if you want a different look.
+- Note: Maceazy's uploaded POS 101 PDF was read in mock mode, so it shows sample pages. Delete and re-upload it once AI is live.
 
 ### 2026-12-19 · AI key connected; waits if the AI account has no credit
 - The Anthropic key is saved in Supabase and accepted. The Anthropic account has no credit yet, so no notes can be read until credit is added.

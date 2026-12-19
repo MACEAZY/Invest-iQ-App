@@ -1,8 +1,8 @@
 // Study API for signed-in students: upload notes, delete a deck, tutor, study guide, more questions.
 // The student is always the one in the verified login token; IDs in the body are only checked against it.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { AIError, aiConfig, callClaude, SYSTEM_BASE } from '../_shared/claude.ts';
-import { GUIDE_SCHEMA, guidePrompt, Page, pagesText, PV, sniff, tutorSystem } from '../_shared/study.ts';
+import { AIError, aiConfig, aiMode, callClaude, SYSTEM_BASE } from '../_shared/claude.ts';
+import { GUIDE_SCHEMA, guidePrompt, Page, pagesText, PV, RECOMMEND_SCHEMA, recommendPrompt, sniff, tutorSystem } from '../_shared/study.ts';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -48,6 +48,8 @@ Deno.serve(async (req) => {
       case 'tutor': return await tutor(uid, b);
       case 'guide': return await guide(uid, b);
       case 'more': return await more(uid, b);
+      case 'recommend': return await recommend(uid);
+      case 'mode': return json({ mode: aiMode() });
       default: return fail('bad_action');
     }
   } catch (e) {
@@ -157,6 +159,7 @@ async function tutor(uid: string, b: any) {
 
   if (!threadId) threadId = (await admin.from('tutor_threads').insert({ user_id: uid, deck_id: deck?.id ?? null }).select('id').single()).data!.id;
   let reply: string;
+  let mode: 'mock' | 'live' | 'none' = 'none'; // 'none': no AI call was needed
   let citations: { page: number; deckId: string; topic: string | null; quote: string }[] = [];
   if (!found.length) {
     reply = "I couldn't find that in your notes. Try asking with words your lecturer uses, or upload the notes that cover it.";
@@ -177,6 +180,7 @@ async function tutor(uid: string, b: any) {
       ],
     });
     reply = r.text.trim();
+    mode = r.mode;
     const seen = new Set<string>();
     for (const blk of r.blocks) for (const c of blk.citations ?? []) {
       const ch = found[c.search_result_index];
@@ -192,7 +196,7 @@ async function tutor(uid: string, b: any) {
     { thread_id: threadId, user_id: uid, role: 'user', content: message },
     { thread_id: threadId, user_id: uid, role: 'assistant', content: reply, citations },
   ]);
-  return json({ threadId, reply, citations });
+  return json({ threadId, reply, citations, mode });
 }
 
 async function guide(uid: string, b: any) {
@@ -200,7 +204,7 @@ async function guide(uid: string, b: any) {
   if (!d) return fail('deck_not_found', 404);
   if (d.status !== 'ready') return fail('deck_not_ready');
   const { data: have } = await admin.from('study_guides').select('content').eq('deck_id', d.id).maybeSingle();
-  if (have) return json({ guide: have.content });
+  if (have) return json({ guide: have.content, mode: 'cached' });
   const q = await take(uid, 'guide');
   if (!q?.ok) return fail(q?.reason ?? 'quota_reached', 429, { limit: q?.limit });
   const cfg = await aiConfig(admin);
@@ -213,7 +217,7 @@ async function guide(uid: string, b: any) {
       content: [{ type: 'text', text: `${guidePrompt()}\n\nTopics: ${(topics ?? []).map((t) => `${t.name} (pages ${t.pages.join(', ')})`).join('; ')}\n\n${pagesText(pages.filter((p) => p.legible), 200_000)}` }],
     });
     await admin.from('study_guides').upsert({ deck_id: d.id, user_id: uid, content: r.json });
-    return json({ guide: r.json });
+    return json({ guide: r.json, mode: r.mode });
   } catch (e) {
     await admin.rpc('ai_refund', { p_uid: uid, p_feature: 'guide' });
     throw e;
@@ -231,4 +235,33 @@ async function more(uid: string, b: any) {
   await admin.from('ai_jobs').insert({ deck_id: d.id, user_id: uid, step: 'questions', arg: { topic: 0, more: true, batch: Date.now() % 100000 } });
   kickWorker();
   return json({ ok: true });
+}
+
+// ---- personalised recommendations: weakest or unpractised topics first, from the student's own results
+async function recommend(uid: string) {
+  const { data: stats } = await admin.rpc('study_topic_stats', { p_uid: uid });
+  const rows = (stats ?? []) as { deck_id: string; code: string; topic: string; answered: number; accuracy: number | null }[];
+  if (!rows.length) return json({ summary: 'Upload your notes and practise once to get recommendations.', items: [], mode: 'none' });
+  const q = await take(uid, 'recommend');
+  if (!q?.ok) return fail(q?.reason ?? 'quota_reached', 429, { limit: q?.limit });
+  const cfg = await aiConfig(admin);
+  try {
+    const r = await callClaude(admin, {
+      feature: 'recommend', promptVersion: PV.recommend, model: cfg.model, system: SYSTEM_BASE, schema: RECOMMEND_SCHEMA, maxTokens: 800, timeoutMs: 45_000,
+      userId: uid, content: [{ type: 'text', text: `${recommendPrompt()}\n\n<stats>${JSON.stringify(rows)}</stats>` }],
+    });
+    const known = new Map(rows.map((x) => [`${x.deck_id}|${x.topic}`, x]));
+    const items = (Array.isArray(r.json?.items) ? r.json.items : [])
+      .filter((i: any) => known.has(`${i.deck_id}|${i.topic}`) && ['practice', 'flashcards', 'guide'].includes(i.action))
+      .filter((i: any, k: number, all: any[]) => all.findIndex((x) => x.deck_id === i.deck_id && x.topic === i.topic) === k) // one card per topic
+      .slice(0, 3)
+      .map((i: any) => ({
+        topic: String(i.topic), deckId: String(i.deck_id), code: known.get(`${i.deck_id}|${i.topic}`)!.code, action: i.action,
+        reason: String(i.reason ?? '').slice(0, 200), minutes: Math.min(30, Math.max(5, Number(i.minutes) || 10)),
+      }));
+    return json({ summary: String(r.json?.summary ?? '').slice(0, 240), items, mode: r.mode });
+  } catch (e) {
+    await admin.rpc('ai_refund', { p_uid: uid, p_feature: 'recommend' });
+    throw e;
+  }
 }

@@ -1,6 +1,6 @@
 // Prompts, output schemas, checks and file readers for study AI. Pure code: no network, no database.
 
-export const PV = { read: 'read@1', outline: 'outline@1', questions: 'questions@1', flashcards: 'flashcards@1', guide: 'guide@1', tutor: 'tutor@1' };
+export const PV = { read: 'read@1', outline: 'outline@1', questions: 'questions@1', flashcards: 'flashcards@1', guide: 'guide@1', tutor: 'tutor@1', recommend: 'recommend@1' };
 
 // ---------- JSON schemas (structured outputs) ----------
 const obj = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -21,6 +21,11 @@ export const GUIDE_SCHEMA = obj({
   overview: S,
   sections: arr(obj({ topic: S, key_points: arr(S), terms: arr(obj({ term: S, meaning: S })), pages: arr(I) })),
   exam_tips: arr(S),
+});
+
+export const RECOMMEND_SCHEMA = obj({
+  summary: S,
+  items: arr(obj({ topic: S, deck_id: S, action: { type: 'string', enum: ['practice', 'flashcards', 'guide'] }, reason: S, minutes: I })),
 });
 
 // ---------- prompts ----------
@@ -58,6 +63,13 @@ export const guidePrompt = () => [
   'Write a revision guide from the notes below (pages inside <page n="..."> tags) and their topics.',
   'overview: 2 to 3 sentences. One section per topic: 3 to 6 key points, the important terms with plain meanings, and the pages.',
   'exam_tips: 3 to 5 practical tips on what is likely to be examined, based only on these notes.',
+].join('\n');
+
+export const recommendPrompt = () => [
+  'Below are a student\'s topics with how many practice questions they answered in the last 30 days and the percentage right (accuracy null means not practised).',
+  'Recommend up to 3 things to study next, weakest or unpractised topics first. For each: the topic and deck_id exactly as given, an action',
+  '("practice" for more questions, "flashcards" to memorise terms, "guide" to reread the summary when accuracy is low), a one-sentence reason that uses their numbers, and minutes (5 to 30).',
+  'summary: one encouraging sentence about what to focus on today.',
 ].join('\n');
 
 export const tutorSystem = (base: string) => `${base} You are tutoring a student about their own notes, which are given as search results. Answer only from them and cite them. If they do not contain the answer, say that their notes don't cover it and suggest what to look up. Keep answers short: at most about 150 words.`;

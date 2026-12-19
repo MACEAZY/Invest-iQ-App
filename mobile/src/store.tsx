@@ -65,6 +65,7 @@ export type State = {
   streak: Streak;
   bonusSpins: number; // free spins earned by studying
   correctBank: number; // correct practice answers toward the next bonus spin
+  recs?: { day: string; summary: string; items: import('./api').Rec[] }; // "What to study next", refreshed daily
   studyDays: string[]; // YYYY-MM-DD days with a practice session on this device (week strip, monthly progress)
 };
 
@@ -134,7 +135,7 @@ const StoreCtx = createContext<Ctx>(null as unknown as Ctx);
 const KEY = 'investiq-v3'; // v3: real backend; clears the prototype's sample money and history
 
 // Only these fields are cached on the phone; everything about money comes from the server.
-const LOCAL: (keyof State)[] = ['onboarded', 'cat', 'notif', 'photo', 'avatar', 'pro', 'freeUploads', 'decks', 'reviews', 'bannerLater', 'acad', 'studyDays'];
+const LOCAL: (keyof State)[] = ['onboarded', 'cat', 'notif', 'photo', 'avatar', 'pro', 'freeUploads', 'decks', 'reviews', 'bannerLater', 'acad', 'studyDays', 'recs'];
 const pickLocal = (s: State) => Object.fromEntries(LOCAL.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) as Partial<State>;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -183,6 +184,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (event === 'SIGNED_IN' && session) {
         setS((p) => ({ ...p, authed: true }));
         sync().catch(() => {});
+        if (__DEV__) study.mode().then((m) => console.log(`[ai] server AI mode: ${m.mode}`)).catch(() => {});
       }
     });
     return () => data.subscription.unsubscribe();
